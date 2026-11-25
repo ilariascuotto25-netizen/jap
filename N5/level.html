@@ -6,13 +6,25 @@
         --brand:#310a3e; --brand-soft:#eae6f7; --tag:#eee9f0; --tag-ink:#6b665e; --unrated:#9a948a;
         --pick:#310a3e; --pick-ink:#fff; --button:#fff; --switch:#fff; --switch-hover:#eae6f7; --shadow:0 4px 24px rgba(26,20,77,.12); --soft-shadow:0 1px 2px rgba(49,10,62,.06), 0 2px 8px rgba(49,10,62,.06);
         --learn-off:#f7f7f7; --learn-off-hover:#ececec; --light-gray:#f7f7f7; --learn-on:#9bd8a8; --learn-ink:#1d5631; --read-tint:#f5f3fc; --hover-line:#bba6ee; --hover-strong:#8f72dc; --particle:#e58900; --verb:#16aa6f;
-        --verb-tint:#ddf3e7; --particle-tint:#fde8cc; --verb-press:#c4ead5; }
+        --verb-tint:#c3ebd2; --particle-tint:#fcd9a8; --verb-press:#a9e0c0;
+        --btn-grad:linear-gradient(180deg,#552469,#2a0836); --btn-glow:0 6px 14px -4px rgba(49,10,62,.3), inset 0 1px 0 rgba(255,255,255,.25);
+        --glass:rgba(255,255,255,.36); --glass-edge:rgba(255,255,255,.95); --info-grad:linear-gradient(180deg,#ffffff,#efe8fb); --info-line:#e3dbf6;
+        --stack-1:#f3eefc; --stack-2:#e6def7; --stack-line:#ddd3f3; --guide:#d9cff5;
+        --tile-on:linear-gradient(180deg,#b394f5,#5b2bb5); --tile-on-glow:0 6px 12px -2px rgba(91,43,181,.45);
+        --tile-off:linear-gradient(180deg,#e3daf7,#bfb0e6); --tile-off-glow:0 6px 12px -2px rgba(191,176,230,.35);
+        --hero-grad:linear-gradient(180deg,#f7f2ff,#e9defb); --mint-grad:linear-gradient(90deg,#b8e8c2,#5fba7a); }
 @media (prefers-color-scheme: dark) {
   :root { --bg:#14122a; --card:#1e1b33; --ink:#ece8f5; --muted:#a8a3b8; --line:#2f2a4d;
           --brand:#e2c6ec; --brand-soft:#2f2a4d; --tag:#2c2a3a; --tag-ink:#c4bfd0; --unrated:#8a8698;
           --pick:#e2c6ec; --pick-ink:#2a0d33; --button:#2c2a3a; --switch:#2c2a3a; --switch-hover:#3a3750; --shadow:0 4px 24px rgba(0,0,0,.4); --soft-shadow:0 1px 2px rgba(0,0,0,.3), 0 2px 8px rgba(0,0,0,.25);
           --learn-off:#2c2a3a; --learn-off-hover:#3a3750; --light-gray:#2c2a3a; --learn-on:#2f7346; --learn-ink:#eaf7ee; --read-tint:#25213f; --hover-line:#6f5fa8; --hover-strong:#a58ef0; --particle:#e58900; --verb:#16aa6f;
-          --verb-tint:#1f3d31; --particle-tint:#45321b; --verb-press:#2a5341; } }
+          --verb-tint:#1f3d31; --particle-tint:#45321b; --verb-press:#2a5341;
+          --btn-grad:linear-gradient(180deg,#ecd6f3,#d3ade2); --btn-glow:0 6px 14px -4px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.35);
+          --glass:rgba(30,27,51,.42); --glass-edge:rgba(255,255,255,.12); --info-grad:linear-gradient(180deg,#24203d,#2b2549); --info-line:#3a3460;
+          --stack-1:#1b1832; --stack-2:#17152c; --stack-line:#2f2a4d; --guide:#3a3460;
+          --tile-on:linear-gradient(180deg,#9b7be8,#4a2196); --tile-on-glow:0 6px 12px -2px rgba(0,0,0,.45);
+          --tile-off:linear-gradient(180deg,#3a3460,#2c2850); --tile-off-glow:0 6px 12px -2px rgba(0,0,0,.35);
+          --hero-grad:linear-gradient(180deg,#2a2547,#221e3d); --mint-grad:linear-gradient(90deg,#3f8a57,#2f7346); } }
 * { box-sizing:border-box; }
 html, body { height:100%; }
 body { margin:0; background:var(--bg); color:var(--ink); line-height:1.5;
@@ -66,7 +78,11 @@ body.card-page .card { height:auto; overflow:visible; }
 .see-all:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
 .see-all[hidden] { display:none; }
 .vc, .vempty { display:none; }
-.vempty { margin:0; padding:12px 0 16px; }
+.vempty { flex-direction:column; align-items:center; gap:4px; margin:4px 0 12px; padding:4px 16px 20px; text-align:center;
+          border-radius:16px; background:var(--card); box-shadow:inset 0 0 0 1px var(--line); }
+.vempty img { display:block; width:120px; height:120px; }
+.ve-title { margin:0; font-size:15px; font-weight:700; color:var(--ink); }
+.ve-sub { margin:0; font-size:13px; color:var(--muted); }
 /* Navigation. Phones: swipe the card left/right; the edges of the neighbouring cards peek in, and a
    one-time hint above the bar explains it. Desktop: ← → change card, L toggles Learned, Esc closes a
    sheet; a "Shortcuts" button opens the legend, which also opens by itself the first time. */
@@ -167,6 +183,9 @@ details.ph > summary:focus-visible { outline:2px solid var(--brand); outline-off
 details.ph > summary h2, details.ph > summary .count { font-size:12px; }
 details.ph > summary .sec-chev svg { width:10px; height:10px; }
 details.ph .none { margin:0; padding:12px 14px; }
+.ph-empty { display:flex; align-items:center; gap:10px; padding:8px 14px 10px 8px; }
+.ph-empty img { flex:none; display:block; width:56px; height:56px; }
+.ph-empty p { margin:0; font-size:13.5px; color:var(--muted); }
 ul.phrases { list-style:none; margin:0; padding:6px 4px; display:flex; flex-direction:column; gap:4px; }
 /* A whole phrase is one button: tap it to open the phrase sheet (its words are tappable there) */
 .phrase-btn { display:flex; flex-direction:column; gap:2px; width:100%; padding:8px 10px; border:0; border-radius:12px;
@@ -191,7 +210,7 @@ ul.phrases { list-style:none; margin:0; padding:6px 4px; display:flex; flex-dire
 dialog.sheet { position:fixed; inset:auto 0 0 0; margin:0 auto; padding:0; width:100%; max-width:592px; max-height:85vh;
                border:0; border-radius:20px 20px 0 0; background:var(--card); color:var(--ink);
                box-shadow:0 -4px 24px rgba(26,20,77,.12); }
-dialog.sheet[open] { animation:sheet-up .22s ease-out; }
+dialog.sheet[open] { animation:sheet-up .42s cubic-bezier(.2,1.18,.35,1); }   /* lands with a light spring */
 @keyframes sheet-up { from { transform:translateY(100%); } to { transform:none; } }
 dialog.sheet::backdrop { background:rgba(26,20,77,.35); }
 .sheet-body { position:relative; padding:12px 24px 32px; text-align:center; outline:none; }
@@ -391,19 +410,96 @@ body.deck-page main { height:auto; display:block; padding:16px; }
 .ad-btns .q-btn { flex:1; width:auto; padding:0 12px; }
 .q-btn:focus-visible, .type-opt:has(input:focus-visible) { outline:2px solid var(--brand); outline-offset:2px; }
 
-:root { --ai-tint:#f3e8ff; --ai:#8a2be2; --ai-ink:#5a1a9e; }
-@media (prefers-color-scheme: dark) { :root { --ai-tint:#2a1d44; --ai:#8b4fe0; --ai-ink:#d9c2ff; } }
+/* Card: lifted (two-layer shadow + top highlight), with the next cards peeking out underneath */
+body.card-page .card { position:relative; box-shadow:0 1px 2px rgba(49,10,62,.07), 0 18px 36px -10px rgba(26,20,77,.16), inset 0 1px 0 rgba(255,255,255,.9); }
+body.card-page .card::before, body.card-page .card::after { content:""; position:absolute; z-index:-1; bottom:-11px; height:28px; left:13px; right:13px;
+  border-radius:0 0 20px 20px; background:var(--stack-1); border:1px solid var(--stack-line); border-top:0; box-shadow:0 6px 14px rgba(26,20,77,.07); }
+body.card-page .card::after { z-index:-2; bottom:-22px; left:26px; right:26px; background:var(--stack-2); }
+/* Glass bottom bars */
+.deck-nav { background:var(--glass); -webkit-backdrop-filter:blur(14px) saturate(1.8); backdrop-filter:blur(14px) saturate(1.8);
+            border-top-color:var(--glass-edge); box-shadow:0 -10px 30px rgba(26,20,77,.14), inset 0 1px 0 var(--glass-edge); }
+@media (max-width: 640px) { .deck-actions { background:var(--glass); -webkit-backdrop-filter:blur(14px) saturate(1.8); backdrop-filter:blur(14px) saturate(1.8);
+                                            border-top-color:var(--glass-edge); box-shadow:0 -10px 30px rgba(26,20,77,.14), inset 0 1px 0 var(--glass-edge); } }
+/* Gradient primary pills and buttons */
+.learn[aria-pressed="true"], .act-primary, .act-primary:hover, .q-btn:not(.secondary), .swipe-hint:not([hidden]) { background:var(--btn-grad); box-shadow:var(--btn-glow); }
+/* Phrase rows: pressed / hover is a border, so the green and orange tints keep their contrast */
+.phrase-btn:hover, .phrase-btn:active { background:none; box-shadow:inset 0 0 0 1.5px var(--hover-line); }
+/* Info boxes and hints: white to pale lilac, lighter border, inner highlight */
+.ckey, .q-banner, .r-learn { background:var(--info-grad); box-shadow:inset 0 0 0 1px var(--info-line), 0 4px 12px -4px rgba(91,43,181,.08); }
+/* The kanji on a genkō-yōshi practice square, in today's font */
+.card > header .kanji { flex:none; width:104px; height:104px; display:flex; align-items:center; justify-content:center; font-size:76px; line-height:1;
+  border-radius:10px; box-shadow:inset 0 0 0 1.5px var(--hover-line);
+  background:repeating-linear-gradient(to bottom, var(--guide) 0 3px, transparent 3px 7px) center / 1px 100% no-repeat,
+             repeating-linear-gradient(to right, var(--guide) 0 3px, transparent 3px 7px) center / 100% 1px no-repeat, var(--card); }
+/* Section icons in the Radicals / Vocabulary / Phrases headers */
+.sec-icon { flex:none; display:inline-flex; width:18px; height:18px; }
+details.ph .sec-icon { width:16px; height:16px; }
+.sec-icon svg { width:100%; height:100%; }
+/* Soft-3D level and section tiles */
+.dc-level { background:var(--tile-on); color:#fff; border-radius:14px; box-shadow:var(--tile-on-glow), inset 0 2px 2px rgba(255,255,255,.6), inset 0 -3px 4px rgba(0,0,0,.14); }
+.deck-card.soon .dc-level { background:var(--tile-off); box-shadow:var(--tile-off-glow), inset 0 2px 2px rgba(255,255,255,.6); }
+/* Hero card with a soft-3D illustration (home, N5 page) */
+.hero { display:flex; align-items:center; gap:4px; padding-left:20px; margin-bottom:16px; border-radius:20px; overflow:hidden;
+        background:var(--hero-grad); box-shadow:0 10px 24px -8px rgba(91,43,181,.12), inset 0 1px 0 rgba(255,255,255,.9); }
+.hero-text { flex:1; min-width:0; }
+.hero-title { margin:0; font-size:18px; font-weight:700; line-height:1.3; color:var(--ink); }
+.hero-sub { margin:4px 0 0; font-size:13px; color:var(--muted); }
+.hero img { flex:none; display:block; width:132px; height:132px; }
+/* Name: Manabi 学び logotype */
+.logo, .deck-head h1.logo { font-family:"Fraunces", Georgia, serif; font-weight:600; font-size:36px; letter-spacing:-.01em; line-height:1.1; margin:0; color:var(--ink); }
+.logo .logo-ja { font-family:"Kaisei Tokumin", "Hiragino Mincho ProN", serif; font-weight:700; color:var(--hover-strong); }
+/* Deck: Learned is a small card with a mint gradient track and milestones */
+.deck-bars { padding:14px 16px; border-radius:16px; background:var(--card); box-shadow:inset 0 0 0 1px var(--line); gap:10px; }
+.deck-bars .progress-legend { align-items:baseline; font-size:14px; color:var(--ink); letter-spacing:0; }
+.pl-num { font-size:13px; font-weight:500; color:var(--muted); }
+.pl-num .count { margin:0 2px 0 0; font-size:20px; font-weight:700; color:var(--brand); }
+.pct-pill[hidden] { display:none; }
+.pct-pill { display:inline-block; margin-left:6px; padding:1px 8px; border-radius:999px; font-size:12px; font-weight:700; vertical-align:2px;
+            background:#e8f6ec; color:#1d5631; box-shadow:inset 0 0 0 1.5px var(--learn-on); }
+@media (prefers-color-scheme: dark) { .pct-pill { background:#1f3d31; color:#eaf7ee; } }
+.deck-bars .progress-track { position:relative; height:10px; overflow:visible; background:#efeaf9; }
+@media (prefers-color-scheme: dark) { .deck-bars .progress-track { background:var(--brand-soft); } }
+.deck-bars .progress-track::after { content:""; position:absolute; inset:0; pointer-events:none; background:var(--notches, none); }   /* a notch at every 10-kanji milestone */
+.deck-bars .progress-fill.learned-fill { background:var(--mint-grad); box-shadow:0 2px 6px rgba(95,186,122,.45); min-width:10px; }
+.deck-hint { display:flex; align-items:center; gap:6px; margin:0; font-size:12px; font-weight:500; color:var(--muted); }
+.deck-hint::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--learn-on); }
+/* Learned kanji: a mint ring. Opened kanji are no longer tinted. */
+.row.read, .tile.read { background:var(--card); }
+.row.learned:not(.current), .tile.learned:not(.current) { border-color:var(--learn-on); box-shadow:inset 0 0 0 1.5px var(--learn-on), 0 3px 10px rgba(155,216,168,.45); }
+
+/* Motion: the Learned pill shrinks while pressed; turning on, the check draws itself and a mint ink drop spreads */
+.learn { transition:background .25s, color .25s, transform .08s; }
+.learn:active { transform:scale(.96); }
+.learn .tick { stroke-dasharray:11; stroke-dashoffset:0; }
+.learn.pop .tick { animation:tick-draw .38s .16s ease-out both; }
+.learn.pop .learn-bg { animation:bg-pop .4s cubic-bezier(.3,1.6,.5,1) both; transform-box:fill-box; transform-origin:center; }
+.learn.pop svg { animation:icon-pop .45s cubic-bezier(.3,1.6,.5,1); }
+.learn.pop { animation:pill-bounce .45s cubic-bezier(.3,1.5,.5,1), ink-drop .8s ease-out; }
+@keyframes tick-draw { from { stroke-dashoffset:11; } }
+@keyframes bg-pop { from { transform:scale(0); } }
+@keyframes icon-pop { 0% { transform:scale(1); } 45% { transform:scale(1.45); } 100% { transform:scale(1); } }
+@keyframes pill-bounce { 0% { transform:scale(.94); } 55% { transform:scale(1.05); } 100% { transform:scale(1); } }
+@keyframes ink-drop { 0% { box-shadow:var(--btn-glow), 0 0 0 0 rgba(155,216,168,.75); } 100% { box-shadow:var(--btn-glow), 0 0 0 26px rgba(155,216,168,0); } }
+@media (prefers-reduced-motion: reduce) { .learn.pop, .learn.pop svg, .learn.pop .tick, .learn.pop .learn-bg, dialog.sheet[open] { animation:none; } }
+
+:root { --ai-tint:#f3e8ff; --ai:#8a2be2; --ai-ink:#5a1a9e;
+        --ai-box:linear-gradient(180deg,#f7efff,#ecdcff); --ai-pill:linear-gradient(180deg,#b07cf5,#7a26d6); --ai-edge:rgba(255,255,255,.9); }
+@media (prefers-color-scheme: dark) { :root { --ai-tint:#2a1d44; --ai:#8b4fe0; --ai-ink:#d9c2ff;
+        --ai-box:linear-gradient(180deg,#2e2050,#24193f); --ai-pill:linear-gradient(180deg,#9a62ee,#6c25c9); --ai-edge:rgba(255,255,255,.08); } }
 .ai-tag { flex:none; display:inline-flex; align-items:center; gap:4px; padding:2px 9px 2px 8px; border-radius:999px;
-          background:var(--ai); color:#fff; font-size:11px; font-weight:700; line-height:13px; letter-spacing:0; text-transform:none; }
+          background:var(--ai-pill); box-shadow:0 3px 8px rgba(122,38,214,.35), inset 0 1px 1px rgba(255,255,255,.5); color:#fff; font-size:11px; font-weight:700; line-height:13px; letter-spacing:0; text-transform:none; }
 .ai-tag svg { width:10px; height:10px; }
 .ai-tag.off { opacity:.7; } /* coming soon: still purple, faded (its card is faded too) */
-.ai-box { display:flex; flex-direction:column; gap:8px; padding:14px; border-radius:14px; background:var(--ai-tint); text-align:left; }
+/* AI boxes: lilac to soft violet with a white top edge and a faint violet glow */
+.ai-box { display:flex; flex-direction:column; gap:8px; padding:14px; border-radius:14px; background:var(--ai-box); text-align:left;
+          box-shadow:inset 0 0 0 1px var(--ai-edge), 0 8px 20px -6px rgba(138,43,226,.12); }
 .ai-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .ai-label { margin:0; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--ai-ink); }
 .ai-text { margin:0; font-size:15px; line-height:1.5; color:var(--ink, #1d1b18); }
 </style></head>
 <body class="deck-page"><main>
 <header class="deck-head"><div class="deck-title"><a class="nav-btn back-btn" href="../index.html" aria-label="Back to all levels"><span class="icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 10 10" fill="none"><path d="M8.5 5H1.5M4.5 1.5L1 5L4.5 8.5" stroke="#310A3E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><h1>N5 JLPT</h1></div></header>
+<div class="hero"><div class="hero-text"><p class="hero-title">Your first 79 kanji</p><p class="hero-sub">Everyday words, numbers, days and places.</p></div><img src="../img/brush.svg" alt="" width="132" height="132"></div>
 <nav class="decks" aria-label="N5 sections"><a class="deck-card" href="index.html" data-section="kanji"><span class="dc-level dc-level-glyph" lang="ja" aria-hidden="true">字</span><span class="dc-body"><span class="dc-head"><span class="dc-title">Kanji</span><span class="dc-tags"><span class="tag tag-learned">0 learned</span></span></span><span class="dc-meta">79 kanji</span></span><span class="icon " aria-hidden="true"><svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="icon/chevron-right">
 <path id="Vector" d="M3.5 1.5L7 5L3.5 8.5" stroke-width="2" stroke-linecap="square" stroke="#261C76"/>
