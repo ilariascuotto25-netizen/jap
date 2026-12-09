@@ -185,6 +185,8 @@ details.ph > summary .sec-chev svg { width:10px; height:10px; }
 details.ph .none { margin:0; padding:12px 14px; }
 .ph-empty { display:flex; align-items:center; gap:10px; padding:8px 14px 10px 8px; }
 .ph-empty img { flex:none; display:block; width:56px; height:56px; }
+.vempty img, .ph-empty img { mix-blend-mode:multiply; }   /* watercolour on white paper */
+@media (prefers-color-scheme: dark) { .vempty img, .ph-empty img { filter:invert(1) hue-rotate(180deg) contrast(1.15) brightness(.9); mix-blend-mode:screen; } }
 .ph-empty p { margin:0; font-size:13.5px; color:var(--muted); }
 ul.phrases { list-style:none; margin:0; padding:6px 4px; display:flex; flex-direction:column; gap:4px; }
 /* A whole phrase is one button: tap it to open the phrase sheet (its words are tappable there) */
@@ -483,6 +485,13 @@ details.ph .sec-icon { width:16px; height:16px; }
 @keyframes ink-drop { 0% { box-shadow:var(--btn-glow), 0 0 0 0 rgba(155,216,168,.75); } 100% { box-shadow:var(--btn-glow), 0 0 0 26px rgba(155,216,168,0); } }
 @media (prefers-reduced-motion: reduce) { .learn.pop, .learn.pop svg, .learn.pop .tick, .learn.pop .learn-bg, dialog.sheet[open] { animation:none; } }
 
+:where(.nav-btn, .round-btn, .a-play, .chip, button.w, label[for^="lv-"], details.ph > summary, .swipe-hint button, .sync-btn)::after {
+  content:""; position:absolute; inset:min(0px, calc((100% - 44px) / 2)); }
+:where(.round-btn, .a-play, .chip, button.w, label[for^="lv-"], .swipe-hint button, .sync-btn) { position:relative; }
+:where(.nav-btn):not(.sheet-close) { position:relative; }
+details.sec > summary { min-height:44px; padding-top:12px; padding-bottom:12px; }
+details.ph > summary { height:40px; }
+
 :root { --ai-tint:#f3e8ff; --ai:#8a2be2; --ai-ink:#5a1a9e;
         --ai-box:linear-gradient(180deg,#f7efff,#ecdcff); --ai-pill:linear-gradient(180deg,#b07cf5,#7a26d6); --ai-edge:rgba(255,255,255,.9); }
 @media (prefers-color-scheme: dark) { :root { --ai-tint:#2a1d44; --ai:#8b4fe0; --ai-ink:#d9c2ff;
@@ -625,30 +634,33 @@ button.nav-btn { border:0; cursor:pointer; font:inherit; }
 .feedback.no .fb-title { color:var(--wrong-ink); }
 .fb-body { margin:4px 0 0; font-size:14px; }
 /* Results */
-.r-score { display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; }
-.r-num { font-size:44px; font-weight:700; line-height:1.1; color:var(--brand); }
+/* Not perfect: the ring on the left (share right by the second try, its percentage inside), "9 of 10" beside it.
+   Perfect: the watercolour torii above a centred "10 of 10" and "right on the first try". */
+.r-score { display:flex; align-items:center; gap:16px; }
+.r-text { display:flex; flex-direction:column; gap:2px; }
+.r-num { font-size:24px; font-weight:700; line-height:31px; color:var(--ink); }
 .r-caption { font-size:14px; color:var(--muted); }
-/* Score ring: the share right on the first try, in the mint gradient; the score sits under it.
-   A perfect score shows the torii and a mint "Perfect score" pill instead. */
-.r-ring { width:110px; height:110px; }
+.r-score:not(.perfect) .r-caption { display:none; }
+.r-score.perfect { flex-direction:column; text-align:center; }
+.r-score.perfect .r-text { align-items:center; }
+.r-ring { flex:none; width:72px; height:72px; }
+.r-ring .pct { font-size:23px; font-weight:700; fill:var(--learn-ink); }
 .r-ring .track { stroke:var(--line); } .r-ring .arc { transition:stroke-dashoffset .6s ease-out; filter:drop-shadow(0 3px 5px rgba(95,186,122,.4)); }
-.r-ring[hidden], .r-torii[hidden], .r-perfect[hidden] { display:none; }
-.r-torii { width:150px; height:150px; margin:-8px 0 -12px; }
-.r-perfect { display:inline-flex; align-items:center; gap:6px; padding:4px 12px 4px 10px; border-radius:999px; background:#e8f6ec;
-             box-shadow:inset 0 0 0 1.5px var(--learn-on); color:#1d5631; font-size:12px; font-weight:700; }
-@media (prefers-color-scheme: dark) { .r-perfect { background:#1f3d31; color:#eaf7ee; } }
+.r-ring[hidden], .r-torii[hidden] { display:none; }
+.r-torii { display:block; width:256px; max-width:100%; aspect-ratio:256 / 224; height:auto; margin:0 0 8px; border-radius:16px; object-fit:cover;
+           filter:brightness(1.05) contrast(1.05); mix-blend-mode:multiply; }
+@media (prefers-color-scheme: dark) { .r-torii { filter:invert(1) hue-rotate(180deg) contrast(1.25) brightness(.9); mix-blend-mode:screen; } }
+.r-score.perfect { gap:8px; }
 /* Quiz types: a soft-3D icon tile; violet when picked, pale otherwise */
 .to-icon { flex:none; width:36px; height:36px; display:inline-flex; align-items:center; justify-content:center; border-radius:11px; color:#fff;
            background:var(--tile-off); box-shadow:var(--tile-off-glow), inset 0 2px 2px rgba(255,255,255,.6); opacity:.9; }
 .to-icon svg { width:20px; height:20px; }
 .type-opt:has(input:checked) .to-icon { background:var(--tile-on); box-shadow:var(--tile-on-glow), inset 0 2px 2px rgba(255,255,255,.55), inset 0 -3px 4px rgba(0,0,0,.12); opacity:1; }
-.r-second { padding:4px 10px; border-radius:999px; background:var(--read-tint); color:var(--brand);
-            font-size:12px; font-weight:500; }
 .r-missed { display:flex; flex-direction:column; gap:8px; }
 .r-missed[hidden], .r-none[hidden] { display:none; } /* display:flex would otherwise win over hidden */
 .r-missed .q-label { margin:0 0 2px; }
 .r-note { flex:none; display:inline-flex; align-items:center; gap:4px; font-size:13px; font-weight:700; color:var(--brand); }
-.row-static .r-note { font-weight:500; color:var(--learn-ink); }
+.row-static .r-note .tag { white-space:nowrap; }
 .row.row-static:hover { border-color:var(--line); box-shadow:none; }
 .r-none { display:flex; align-items:center; justify-content:center; gap:8px; margin:0; font-size:14px; font-weight:500; color:var(--learn-ink); }
 .r-none .learn-bg { fill:var(--learn-on); }
@@ -664,6 +676,29 @@ button.nav-btn { border:0; cursor:pointer; font:inherit; }
 .r-done { display:flex; align-items:center; gap:8px; margin:0; font-size:14px; font-weight:500; color:var(--learn-ink); }
 .r-done .learn-bg { fill:var(--learn-on); }
 .r-foot { display:flex; flex-direction:column; gap:10px; padding-top:16px; }
+/* Right answer: the button pops, its check springs in and throws a few sparks; the "Correct!" title rises in */
+.answer.correct.pop { animation:a-pop .42s cubic-bezier(.3,1.6,.5,1); }
+.answer.correct.pop .a-icon { position:relative; animation:a-check .45s cubic-bezier(.3,1.8,.5,1); }
+@keyframes a-pop { 0% { transform:scale(1); } 40% { transform:scale(1.035); } 100% { transform:scale(1); } }
+@keyframes a-check { 0% { transform:scale(0) rotate(-30deg); } 100% { transform:scale(1) rotate(0); } }
+.spark { position:absolute; left:50%; top:50%; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; pointer-events:none;
+         animation:spark .55s ease-out forwards; }
+@keyframes spark { 0% { transform:translate(0,0) scale(1); opacity:1; } 100% { transform:translate(var(--dx),var(--dy)) scale(.3); opacity:0; } }
+.feedback.ok:not([hidden]) .fb-title { animation:fb-rise .35s ease-out; }
+@keyframes fb-rise { from { transform:translateY(6px); opacity:0; } to { transform:none; opacity:1; } }
+.m-tile.ok.pop { animation:a-pop .42s cubic-bezier(.3,1.6,.5,1); }
+/* Perfect score: confetti falls over the results, the torii rises in */
+.confetti { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:50; }
+.confetti i { position:absolute; top:-16px; width:8px; height:12px; border-radius:2px; opacity:.95;
+              animation:fall var(--t) cubic-bezier(.25,.6,.45,1) var(--d) forwards; }
+@keyframes fall { to { transform:translate(var(--x), 105vh) rotate(var(--r)); opacity:.9; } }
+.r-score.perfect.celebrate .r-torii { animation:torii-in .7s cubic-bezier(.3,1.4,.5,1); }
+.r-score.perfect.celebrate .r-num { animation:fb-rise .5s ease-out .25s both; }
+@keyframes torii-in { from { transform:translateY(16px) scale(.9); opacity:0; } to { transform:none; opacity:1; } }
+@media (prefers-reduced-motion: reduce) {
+  .answer.correct.pop, .answer.correct.pop .a-icon, .feedback.ok .fb-title, .m-tile.ok.pop,
+  .r-score.perfect.celebrate .r-torii, .r-score.perfect.celebrate .r-num { animation:none; }
+  .spark, .confetti { display:none; } }
 </style></head>
 <body class="quiz-page"><main>
 <section class="view" id="view-setup" aria-labelledby="setup-title">
@@ -688,6 +723,9 @@ button.nav-btn { border:0; cursor:pointer; font:inherit; }
 <div class="chips" id="len-chips"><button type="button" class="chip" data-len="all" id="len-all" aria-pressed="false" hidden>Selected kanji · <span class="n">0</span></button>
 <button type="button" class="chip" data-len="10" aria-pressed="true">10</button>
 <button type="button" class="chip" data-len="20" aria-pressed="false">20</button></div></div>
+<div><h2 class="q-label">Sounds</h2>
+<div class="chips" id="sound-chips"><button type="button" class="chip" data-sound="1" aria-pressed="true">On</button>
+<button type="button" class="chip" data-sound="0" aria-pressed="false">Off</button></div></div>
 </div>
 <div class="q-foot"><p class="q-summary" id="summary" aria-live="polite"></p>
 <button type="button" class="q-btn" id="start">Start quiz</button></div>
@@ -733,12 +771,11 @@ button.nav-btn { border:0; cursor:pointer; font:inherit; }
 <div class="q-card">
 <div class="r-score"><svg class="r-ring" id="r-ring" viewBox="0 0 110 110" aria-hidden="true"><defs><linearGradient id="r-mint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8e8c2"/><stop offset="1" stop-color="#5fba7a"/></linearGradient></defs>
 <circle class="track" cx="55" cy="55" r="50" fill="none" stroke-width="10"/><circle class="arc" id="r-arc" cx="55" cy="55" r="50" fill="none" stroke="url(#r-mint)" stroke-width="10" stroke-linecap="round" transform="rotate(-90 55 55)" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
-<path id="r-check" d="M42 56l9 9 18-20" fill="none" stroke="#5fba7a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-<img class="r-torii" id="r-torii" src="../img/torii.svg" alt="" width="150" height="150" hidden><span class="r-num" id="r-num"></span><span class="r-caption">right on the first try</span>
-<span class="r-second" id="r-second" hidden></span>
-<span class="r-perfect" id="r-perfect" hidden><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="#5fba7a"/><path d="M5.4 9.3l2.3 2.3 4.9-5.2" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Perfect score</span></div>
+<text class="pct" id="r-pct" x="55" y="56" text-anchor="middle" dominant-baseline="central"></text></svg>
+<img class="r-torii" id="r-torii" src="../img/torii.jpg" alt="" width="256" height="224" hidden><span class="r-text"><span class="r-num" id="r-num"></span><span class="r-caption">right on the first try</span></span>
+</div>
 <div class="r-missed" id="r-missed"><h2 class="q-label">Missed the first time</h2><div class="deck-list" id="r-list"></div></div>
-<p class="r-none" id="r-none" hidden><svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><circle class="learn-bg" cx="14" cy="14" r="14"/><path d="M8.5 14.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Nothing missed. Well done!</p>
+<p class="r-none" id="r-none" hidden><svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><circle class="learn-bg" cx="14" cy="14" r="14"/><path d="M8.5 14.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Perfect score. Well done!</p>
 <div class="r-learn" id="r-learn" hidden><h2>Mark as learned?</h2><p id="r-learn-text"></p><div class="r-glyphs" id="r-glyphs"></div>
 <div class="r-btns"><button type="button" class="q-btn secondary" id="r-notnow">Not now</button>
 <button type="button" class="q-btn" id="r-mark">Mark all</button></div></div>
@@ -758,6 +795,47 @@ button.nav-btn { border:0; cursor:pointer; font:inherit; }
   const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
   const put = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
   const $ = id => document.getElementById(id);
+  // ---- Feedback: synthesized sounds (no audio files) and small animations. Sound can be muted from the setup screen.
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  let actx = null;
+  const soundOn = () => get("quiz:sound") !== "0";
+  function tone(freq, at, dur, vol = .16, type = "sine") {
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + at;
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + .05);
+  }
+  function sound(kind) {
+    if (!soundOn()) return;
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); } catch { return; }
+    if (kind === "right") { tone(880, 0, .18); tone(1318.5, .07, .32); }                       // A5 → E6: a bright two-note chime
+    else if (kind === "perfect") [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * .09, i === 3 ? .7 : .25, .14));   // C major arpeggio
+    else if (kind === "match") tone(1046.5, 0, .2, .12);
+  }
+  const SPARK = ["#5fba7a", "#9bd8a8", "#8f72dc", "#f3c26b"];
+  function sparks(el) {
+    if (calm.matches || !el) return;
+    for (let i = 0; i < 8; i++) {
+      const s = document.createElement("span"), a = i / 8 * Math.PI * 2, r = 18 + Math.random() * 8;
+      s.className = "spark"; s.style.background = SPARK[i % 4];
+      s.style.setProperty("--dx", Math.cos(a) * r + "px"); s.style.setProperty("--dy", Math.sin(a) * r + "px");
+      el.appendChild(s); setTimeout(() => s.remove(), 600);
+    }
+  }
+  function confetti() {
+    if (calm.matches) return;
+    const box = document.createElement("div"); box.className = "confetti"; box.setAttribute("aria-hidden", "true");
+    const C = ["#8f72dc", "#b9a5ef", "#5fba7a", "#9bd8a8", "#f3c26b", "#e0867c"];
+    for (let i = 0; i < 70; i++) {
+      const p = document.createElement("i");
+      p.style.left = Math.random() * 100 + "%"; p.style.background = C[i % C.length];
+      p.style.setProperty("--x", (Math.random() * 120 - 60) + "px"); p.style.setProperty("--r", (Math.random() * 720 - 360) + "deg");
+      p.style.setProperty("--t", (1.8 + Math.random() * 1.4) + "s"); p.style.setProperty("--d", Math.random() * .5 + "s");
+      if (i % 3 === 0) { p.style.width = "7px"; p.style.height = "7px"; p.style.borderRadius = "50%"; }
+      box.appendChild(p);
+    }
+    document.body.appendChild(box); setTimeout(() => box.remove(), 4000);
+  }
   const all = D.kanji.map(x => x.k);
   const byK = Object.fromEntries(D.kanji.map(x => [x.k, x]));
   const allWords = Object.values(D.words).flat(), allReadings = allWords.map(w => w.r);   // fallback wrong answers
@@ -841,6 +919,12 @@ button.nav-btn { border:0; cursor:pointer; font:inherit; }
   $("src-chips").addEventListener("click", e => {
     const b = e.target.closest(".chip"); if (!b || b.disabled) return;
     S.source = b.dataset.src; if (S.length === "all") S.length = 10; save(); renderSetup();
+  });
+  const renderSound = () => { for (const c of $("sound-chips").children) c.setAttribute("aria-pressed", String((c.dataset.sound === "1") === soundOn())); };
+  renderSound();
+  $("sound-chips").addEventListener("click", e => {
+    const c = e.target.closest(".chip"); if (!c) return;
+    put("quiz:sound", c.dataset.sound); renderSound(); if (soundOn()) sound("right");   // a sample of the chime
   });
   $("len-chips").addEventListener("click", e => {
     const b = e.target.closest(".chip"); if (!b) return;
@@ -984,6 +1068,7 @@ button.nav-btn { border:0; cursor:pointer; font:inherit; }
       // missed once in this quiz = comes first next time
       const st = stats(); st[k] = [Date.now(), Q.wrongK.has(k) ? 0 : 1]; put(statKey(), JSON.stringify(st));
     } else if (ok) Q.second.add(k);
+    if (ok) { b.classList.add("pop"); sparks(b.querySelector(".a-icon")); sound("right"); }
     const fb = $("feedback");
     fb.className = "feedback " + (ok ? "ok" : "no");
     try { if (navigator.vibrate) navigator.vibrate(ok ? 10 : [10, 40, 10]); } catch {}   // Android haptics
@@ -1085,8 +1170,9 @@ button.nav-btn { border:0; cursor:pointer; font:inherit; }
     const i = +w.dataset.i, it = MB.items[i];
     MB.sel.classList.remove("sel"); MB.sel = null;
     if (answerOf(it, MB.step) === answerOf(MB.items[+a.dataset.i], MB.step)) {   // same text counts, so duplicates can't trap you
-      w.classList.add("ok"); a.classList.add("ok"); MB.done[i] = true; mMsg(""); setWhy("m-why", "");
-      if (MB.step === 1 && it.w.a) { a.dataset.audio = it.w.a; a.classList.add("replay"); play(it.w.a); }
+      w.classList.add("ok", "pop"); a.classList.add("ok", "pop"); MB.done[i] = true; mMsg(""); setWhy("m-why", "");
+      sound("match"); setTimeout(() => { w.classList.remove("pop"); a.classList.remove("pop"); }, 450);
+      if (MB.step === 1 && it.w.a) { a.dataset.audio = it.w.a; a.classList.add("replay"); setTimeout(() => play(it.w.a), 220); }
       mCount();
       if (MB.done.every(Boolean)) stepDone();
     } else {
@@ -1135,14 +1221,15 @@ button.nav-btn { border:0; cursor:pointer; font:inherit; }
   let toMark = [];
   function results() {
     const n = Q.main.length;
-    $("r-num").textContent = Q.right + " / " + n;
-    const perfect = n > 0 && Q.right === n, frac = n ? Q.right / n : 0;
+    const perfect = n > 0 && Q.right === n;
+    const total = Q.right + Q.missed.filter(k => Q.second.has(k)).length, frac = n ? total / n : 0;   // right by the second try
+    $("r-num").textContent = `${total} of ${n}`;
+    $("r-pct").textContent = Math.round(frac * 100) + "%";
     $("r-ring").toggleAttribute("hidden", perfect);   // SVG: the hidden attribute, not the property
-    $("r-torii").hidden = !perfect; $("r-perfect").hidden = !perfect;
-    $("r-check").style.display = Q.right ? "" : "none";
-    $("r-arc").style.strokeDashoffset = 314.16 * (1 - frac); $("r-arc").style.display = Q.right ? "" : "none";
-    $("r-second").hidden = !Q.second.size;
-    $("r-second").textContent = `${Q.second.size} right on the second try`;
+    $("r-torii").hidden = !perfect; $("r-num").closest(".r-score").classList.toggle("perfect", perfect);
+    $("r-num").closest(".r-score").classList.toggle("celebrate", perfect);
+    if (perfect) { sound("perfect"); setTimeout(confetti, 150); }
+    $("r-arc").style.strokeDashoffset = 314.16 * (1 - frac); $("r-arc").style.display = total ? "" : "none";
     const list = $("r-list"); list.innerHTML = "";
     // Wrong both times: a link to the card to study it. Right on the second try: just listed.
     for (const k of Q.missed) {
@@ -1154,7 +1241,7 @@ button.nav-btn { border:0; cursor:pointer; font:inherit; }
       const w = Q.missedWord[k];   // reading quiz: the word that was asked, with its reading
       row.children[0].textContent = w ? w.w : k; row.children[1].textContent = w ? `${w.r} · ${w.m}` : byK[k].m;
       if (w) { row.children[0].classList.add("rk-word"); row.children[1].lang = "ja"; }
-      row.children[2].innerHTML = twice ? "Open card" + CHEVRON : "Right on 2nd try";
+      row.children[2].innerHTML = twice ? "Open card" + CHEVRON : '<span class="tag tag-learned">Right on 2nd try</span>';
       list.appendChild(row);
     }
     $("r-missed").hidden = !Q.missed.length;

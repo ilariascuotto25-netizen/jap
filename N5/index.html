@@ -185,6 +185,8 @@ details.ph > summary .sec-chev svg { width:10px; height:10px; }
 details.ph .none { margin:0; padding:12px 14px; }
 .ph-empty { display:flex; align-items:center; gap:10px; padding:8px 14px 10px 8px; }
 .ph-empty img { flex:none; display:block; width:56px; height:56px; }
+.vempty img, .ph-empty img { mix-blend-mode:multiply; }   /* watercolour on white paper */
+@media (prefers-color-scheme: dark) { .vempty img, .ph-empty img { filter:invert(1) hue-rotate(180deg) contrast(1.15) brightness(.9); mix-blend-mode:screen; } }
 .ph-empty p { margin:0; font-size:13.5px; color:var(--muted); }
 ul.phrases { list-style:none; margin:0; padding:6px 4px; display:flex; flex-direction:column; gap:4px; }
 /* A whole phrase is one button: tap it to open the phrase sheet (its words are tappable there) */
@@ -482,6 +484,13 @@ details.ph .sec-icon { width:16px; height:16px; }
 @keyframes pill-bounce { 0% { transform:scale(.94); } 55% { transform:scale(1.05); } 100% { transform:scale(1); } }
 @keyframes ink-drop { 0% { box-shadow:var(--btn-glow), 0 0 0 0 rgba(155,216,168,.75); } 100% { box-shadow:var(--btn-glow), 0 0 0 26px rgba(155,216,168,0); } }
 @media (prefers-reduced-motion: reduce) { .learn.pop, .learn.pop svg, .learn.pop .tick, .learn.pop .learn-bg, dialog.sheet[open] { animation:none; } }
+
+:where(.nav-btn, .round-btn, .a-play, .chip, button.w, label[for^="lv-"], details.ph > summary, .swipe-hint button, .sync-btn)::after {
+  content:""; position:absolute; inset:min(0px, calc((100% - 44px) / 2)); }
+:where(.round-btn, .a-play, .chip, button.w, label[for^="lv-"], .swipe-hint button, .sync-btn) { position:relative; }
+:where(.nav-btn):not(.sheet-close) { position:relative; }
+details.sec > summary { min-height:44px; padding-top:12px; padding-bottom:12px; }
+details.ph > summary { height:40px; }
 </style></head>
 <body class="deck-page"><main>
 <header class="deck-head"><div class="deck-title"><a class="nav-btn back-btn" href="level.html" aria-label="Back to N5 JLPT"><span class="icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 10 10" fill="none"><path d="M8.5 5H1.5M4.5 1.5L1 5L4.5 8.5" stroke="#310A3E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><h1>N5 kanji</h1></div><div class="view-tabs" role="tablist" aria-label="View"><button type="button" role="tab" id="tab-list" data-view="list" aria-controls="view-list" aria-label="List view" title="List view" aria-selected="true" tabindex="0"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4H14M6 8H14M6 12H14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="2.5" cy="4" r="1.2" fill="currentColor"/><circle cx="2.5" cy="8" r="1.2" fill="currentColor"/><circle cx="2.5" cy="12" r="1.2" fill="currentColor"/></svg></button><button type="button" role="tab" id="tab-grid" data-view="grid" aria-controls="view-grid" aria-label="Grid view" title="Grid view" aria-selected="false" tabindex="-1"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.6"/><rect x="9.5" y="1.5" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="9.5" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.6"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.2" stroke="currentColor" stroke-width="1.6"/></svg></button></div></header>
