@@ -117,13 +117,14 @@ body.card-page main { overflow-x:clip; }
 .ro { color:var(--muted); }
 /* Long readings: the extra rows open in place from a quiet muted line aligned with the readings */
 .readings.long:not(.open) .rx { display:none; }
-.rmore { position:relative; align-self:flex-start; display:inline-flex; align-items:center; gap:4px; margin:0; padding:2px 0 2px 36px;
-         border:0; background:none; font:inherit; font-size:12px; color:var(--muted); cursor:pointer; }
-.rmore::after { content:""; position:absolute; left:28px; right:-8px; top:50%; height:44px; transform:translateY(-50%); }  /* 44px tap area */
+.rmore { position:relative; align-self:flex-start; display:inline-flex; align-items:center; gap:3px; margin:4px 0 0 36px; padding:2px 8px 2px 9px;
+         border:0; border-radius:999px; background:var(--read-tint); box-shadow:inset 0 0 0 1px var(--line);   /* same tint and line as the section headers */
+         font:inherit; font-size:12px; font-weight:500; line-height:18px; color:var(--brand); cursor:pointer; }
+.rmore::after { content:""; position:absolute; left:-8px; right:-8px; top:50%; height:44px; transform:translateY(-50%); }  /* 44px tap area */
 .rmore svg { width:8px; height:6px; transition:transform .2s; }
 .readings.open .rmore svg { transform:rotate(180deg); }
-.rmore:hover { color:var(--brand); }
-.rmore:focus-visible { outline:2px solid var(--brand); outline-offset:2px; border-radius:4px; }
+@media (hover: hover) { .rmore:hover { background:var(--brand-soft); } }
+.rmore:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
 
 .lv { display:inline-block; font-size:11.5px; font-weight:700; letter-spacing:.02em; line-height:1.5;
       padding:1px 7px; border-radius:999px; background:var(--light-gray); color:var(--tag-ink); white-space:nowrap; }
@@ -539,11 +540,14 @@ details.ph > summary { height:40px; }
 .card > header .kanji { position:relative; }
 .kanji-play { position:absolute; inset:0; padding:0; border:0; border-radius:inherit; background:transparent; cursor:pointer;
               -webkit-tap-highlight-color:transparent; }
-.kp-badge { position:absolute; right:4px; bottom:4px; width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center;
+/* The whole tile opens stroke order, so ▶ is only a small hint in the bottom-right corner, clear of the glyph */
+.kp-badge { position:absolute; right:4px; bottom:4px; width:18px; height:18px; display:inline-flex; align-items:center; justify-content:center;
             border-radius:50%; background:var(--card); color:var(--brand); box-shadow:inset 0 0 0 1px var(--line), var(--soft-shadow); transition:background .15s; }
 .kanji-play:hover .kp-badge { background:var(--brand-soft); }
 .kanji-play:hover { box-shadow:inset 0 0 0 1.5px var(--hover-line, var(--line)); }
 .kanji-play:active .kp-badge { transform:scale(.92); }
+.kp-badge svg { width:8px; height:8px; }
+.card > header .kanji { font-size:72px; }   /* glyph a touch smaller: never under the ▶ */
 .kanji-play:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
 /* Stroke-order slide-up: the kanji at 236px on a practice square, drawing itself */
 .stroke-head { display:flex; flex-direction:column; align-items:center; gap:2px; margin:6px 0 14px; }
