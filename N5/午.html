@@ -85,9 +85,9 @@ body.card-page .card { height:auto; overflow:visible; }
 .ve-sub { margin:0; font-size:13px; color:var(--muted); }
 /* Navigation. Phones: swipe the card left/right; the edges of the neighbouring cards peek in, and a
    one-time hint above the bar explains it. Desktop: ← → change card, L toggles Learned, Esc closes a
-   sheet; a "Shortcuts" button opens the legend, which also opens by itself the first time. */
+   sheet. */
 body.card-page main { overflow-x:clip; }
-.swipe-hint, .kbd-btn, .kbd-legend { display:none; }
+.swipe-hint { display:none; }
 @media (hover: none) and (pointer: coarse) {
   body.card-page .card { touch-action:pan-y; }
   body.card-page.has-prev main::before, body.card-page.has-next main::after {
@@ -101,20 +101,6 @@ body.card-page main { overflow-x:clip; }
 .swipe-hint svg { flex:none; }
 .swipe-hint button { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; padding:0; border:0;
                      border-radius:50%; background:none; color:inherit; cursor:pointer; }
-@media (hover: hover) {
-  .kbd-btn { position:fixed; right:16px; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:6; display:inline-flex; align-items:center; gap:6px;
-             height:32px; padding:0 12px; border:0; border-radius:999px; background:var(--button); color:var(--brand);
-             box-shadow:inset 0 0 0 1px var(--line), var(--soft-shadow); font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
-  .kbd-btn:hover { background:var(--brand-soft); }
-  .kbd-btn:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
-  .kbd-legend:not([hidden]) { position:fixed; right:16px; bottom:calc(126px + env(safe-area-inset-bottom)); z-index:6; display:block; width:260px;
-                              padding:14px 16px; border-radius:14px; background:var(--card); box-shadow:var(--shadow), inset 0 0 0 1px var(--line); }
-}
-.kbd-legend h2 { margin-bottom:4px; }
-.kbd-row { display:flex; align-items:center; gap:8px; margin-top:8px; font-size:14px; }
-.kbd-row span { margin-left:4px; }
-kbd { min-width:24px; height:24px; padding:0 6px; display:inline-flex; align-items:center; justify-content:center; border-radius:6px;
-      box-shadow:inset 0 0 0 1px var(--hover-line); color:var(--brand); font:700 12px/1 -apple-system,system-ui,sans-serif; }
 /* Touch screens have no hover: a tap would leave the tooltip stuck, so they get none
    (the Learned pill's own label and colour say what happened) */
 @media (hover: none) {
@@ -129,6 +115,15 @@ kbd { min-width:24px; height:24px; padding:0 6px; display:inline-flex; align-ite
 .rv { flex:1; display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:14px; }
 .rv .ro { font-size:12px; }
 .ro { color:var(--muted); }
+/* Long readings: the extra rows open in place from a quiet muted line aligned with the readings */
+.readings.long:not(.open) .rx { display:none; }
+.rmore { position:relative; align-self:flex-start; display:inline-flex; align-items:center; gap:4px; margin:0; padding:2px 0 2px 36px;
+         border:0; background:none; font:inherit; font-size:12px; color:var(--muted); cursor:pointer; }
+.rmore::after { content:""; position:absolute; left:28px; right:-8px; top:50%; height:44px; transform:translateY(-50%); }  /* 44px tap area */
+.rmore svg { width:8px; height:6px; transition:transform .2s; }
+.readings.open .rmore svg { transform:rotate(180deg); }
+.rmore:hover { color:var(--brand); }
+.rmore:focus-visible { outline:2px solid var(--brand); outline-offset:2px; border-radius:4px; }
 
 .lv { display:inline-block; font-size:11.5px; font-weight:700; letter-spacing:.02em; line-height:1.5;
       padding:1px 7px; border-radius:999px; background:var(--light-gray); color:var(--tag-ink); white-space:nowrap; }
@@ -160,7 +155,14 @@ h2 { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.
 .picker input:checked + label { background:var(--pick); color:var(--pick-ink); border-color:var(--pick); }
 .picker input:focus-visible + label { outline:2px solid var(--brand); outline-offset:2px; }
 
-.word { display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:16px 0; }
+.word { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:16px 0; }
+.vocab .word .word-ja { position:static; }
+.vocab .word .word-ja::after { content:""; position:absolute; inset:0; border-radius:12px; }   /* whole row: headword, kana, meaning */
+/* hover and press tint the whole row, the same area the tap covers; the headword's own hover is off here */
+.vocab .word { border-radius:12px; transition:background .15s; }
+.vocab .word .word-ja:hover { background:none; }
+@media (hover: hover) { .vocab .word:hover { background:var(--read-tint); } }
+.vocab .word:has(.word-ja:active) { background:var(--brand-soft); }
 /* Word and meaning: Light accent line on the left */
 .word-main { align-self:stretch; display:flex; flex-direction:column; gap:4px; padding-left:12px;
              border-left:3px solid var(--line); }
@@ -248,8 +250,19 @@ dialog.sheet::backdrop { background:rgba(26,20,77,.35); }
 .ck-x:focus-visible { outline:2px solid var(--brand); outline-offset:1px; }
 details.ph .ckey { margin:10px 10px 0; }
 details.ph .ckey .ck-ul { display:none; } /* no underlines on the card */
-.sheet .ckey { margin:40px auto 0; } /* clears the × and ← buttons */
+.sheet .ckey { margin:52px auto 0; } /* clears the × and ← buttons */
 .sheet .ckey:not([hidden]) ~ .sheet-word { margin-top:16px; }
+/* ▶ with, on its left, Phrases (secondary button, same 44px height); the pair is centred */
+.sheet-acts { display:flex; align-items:center; justify-content:center; gap:12px; }
+.sheet .sheet-ph { width:auto; height:44px; padding:0 20px 0 16px; font-size:15px; display:inline-flex; align-items:center; gap:8px; }
+.sheet-ph svg { width:20px; height:20px; flex:none; }
+.sheet-ph[hidden] { display:none; }
+/* Nested slide-up: the word's phrases (design to be reviewed) */
+.ph-sheet .sheet-body { text-align:left; max-height:80vh; overflow:auto; }
+.ph-sheet-title { display:flex; flex-direction:column; align-items:center; gap:2px; margin:8px 0 16px; text-align:center; }
+.ph-sheet-title b { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--brand); }
+.ph-sheet-title span { font-size:15px; color:var(--muted); }
+.ph-sheet-list .phrases { margin:0; }
 .sheet-hint { display:none; margin:16px 0 0; font-size:12px; color:var(--muted); } /* under ▶; the sheet keeps its 32px bottom padding */
 .sheet.is-phrase.has-words .sheet-hint { display:block; }
 .sheet-back { position:absolute; top:12px; left:12px; border:0; box-shadow:inset 0 0 0 1px var(--line), var(--soft-shadow); background:var(--button); cursor:pointer; }
@@ -489,7 +502,7 @@ details.ph .sec-icon { width:16px; height:16px; }
 :where(.nav-btn, .round-btn, .a-play, .chip, button.w, label[for^="lv-"], details.ph > summary, .swipe-hint button, .sync-btn)::after {
   content:""; position:absolute; inset:min(0px, calc((100% - 44px) / 2)); }
 :where(.round-btn, .a-play, .chip, button.w, label[for^="lv-"], .swipe-hint button, .sync-btn) { position:relative; }
-:where(.nav-btn):not(.sheet-close) { position:relative; }
+:where(.nav-btn):not(.sheet-close, .sheet-back) { position:relative; }   /* the sheet ← and × stay pinned in the corners */
 details.sec > summary { min-height:44px; padding-top:12px; padding-bottom:12px; }
 details.ph > summary { height:40px; }
 
@@ -511,6 +524,7 @@ details.ph > summary { height:40px; }
 .story { margin-top:-8px; }
 .story-text b { font-weight:700; }
 .story-actions { display:flex; align-items:center; gap:8px; }
+.story.settled .story-actions { display:none; }   /* kept on an earlier visit: just the story */
 .story-prompt { flex:1; font-size:12px; font-weight:500; color:var(--muted); }
 .story.kept .story-prompt { color:var(--ai-ink); }
 .round-btn { flex:none; display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; padding:0;
@@ -557,12 +571,12 @@ details.ph > summary { height:40px; }
 .sc-main svg { width:20px; height:20px; }
 .sc-main .i-play, .sc-main.paused .i-pause { display:none; } .sc-main.paused .i-play { display:inline; }
 .sc-btn:focus-visible, .sc-main:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
-.card:has(#lv-N5:checked) .word:not([data-level="N5"]) { display:none; }.card:has(#lv-N5:checked) .vc-N5 { display:inline; }.card:has(#lv-N5:checked) .vempty[data-level="N5"] { display:flex; }.card:has(#lv-N4:checked) .word:not([data-level="N4"]) { display:none; }.card:has(#lv-N4:checked) .vc-N4 { display:inline; }.card:has(#lv-N4:checked) .vempty[data-level="N4"] { display:flex; }.card:has(#lv-N3:checked) .word:not([data-level="N3"]) { display:none; }.card:has(#lv-N3:checked) .vc-N3 { display:inline; }.card:has(#lv-N3:checked) .vempty[data-level="N3"] { display:flex; }.card:has(#lv-N2:checked) .word:not([data-level="N2"]) { display:none; }.card:has(#lv-N2:checked) .vc-N2 { display:inline; }.card:has(#lv-N2:checked) .vempty[data-level="N2"] { display:flex; }.card:has(#lv-N1:checked) .word:not([data-level="N1"]) { display:none; }.card:has(#lv-N1:checked) .vc-N1 { display:inline; }.card:has(#lv-N1:checked) .vempty[data-level="N1"] { display:flex; }.card:has(#lv-all:checked) .vc-all { display:inline; }.card:has(#lv-all:checked) .ph-lvl { display:none; }.card:has(input[name=lvl]:not(#lv-all):checked) .ph-all { display:none; }.card:has(input[name=lvl]:not(#lv-all):checked) .word .lv-wrap { display:none; }</style></head>
+</style></head>
 <body class="card-page" data-deck="N5" data-kanji="午"><main><div class="top-row"><div class="position" role="img" aria-label="Card 46 of 79"><span class="position-label" aria-hidden="true">46 of 79</span><div class="position-track" aria-hidden="true"><span class="position-dot" style="left:calc((100% - 10px) * 0.5769)"></span></div></div><a class="nav-btn close-btn" href="index.html" aria-label="Close card, back to N5 kanji"><span class="icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2L10 10M10 2L2 10" stroke="#310A3E" stroke-width="2" stroke-linecap="square"/></svg></span></a></div><article class="card">
 <header><div class="kanji" lang="ja">午<button type="button" class="kanji-play" id="stroke-btn" aria-haspopup="dialog" aria-label="Show stroke order"><span class="kp-badge"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.8v6.4l5-3.2z" fill="currentColor"/></svg></span></button></div>
 <div class="info"><span class="lv">N5</span><div class="meaning">noon, sign of the horse, 11AM-1PM, seventh sign of Chinese zodiac</div>
 <div class="readings"><div class="rrow"><span class="rl">On</span><span class="rv"><span lang="ja">ゴ</span><span class="ro">go</span></span></div><div class="rrow"><span class="rl">Kun</span><span class="rv"><span lang="ja">うま</span><span class="ro">uma</span></span></div></div></div></header>
-<section class="ai-box story" id="story" data-kanji="午" aria-labelledby="story-label"><div class="ai-head"><h2 class="ai-label" id="story-label">Memory story</h2><span class="ai-tag"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0c.4 2.6 1.4 3.6 5 5-3.6 1.4-4.6 2.4-5 5-.4-2.6-1.4-3.6-5-5 3.6-1.4 4.6-2.4 5-5z" fill="currentColor"/></svg>AI</span></div><p class="ai-text story-text" id="story-text" aria-live="polite">Ten 十 strokes on the sundial, the shadow ノ points straight up: <b>noon</b>.</p><div class="story-actions"><span class="story-prompt" id="story-prompt">Does this help you remember?</span><button type="button" class="round-btn story-keep" id="story-keep" aria-pressed="false" aria-label="Keep this story"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.5 7.2l2.4 2.4 4.6-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="round-btn story-next" id="story-next" aria-label="Show another story"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.2 1.8v3h-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><script type="application/json" id="story-data">["Ten 十 strokes on the sundial, the shadow ノ points straight up: <b>noon<\/b>.", "The sun at its highest: dry 干 the rice at <b>noon<\/b>.", "At <b>noon<\/b> the stick ノ casts no shadow over ten 十."]</script></section>
+<section class="ai-box story" id="story" data-kanji="午" aria-labelledby="story-label"><div class="ai-head"><h2 class="ai-label" id="story-label">Memory story</h2></div><p class="ai-text story-text" id="story-text" aria-live="polite">Ten 十 strokes on the sundial, the shadow ノ points straight up: <b>noon</b>.</p><div class="story-actions"><span class="story-prompt" id="story-prompt">Does this help you remember?</span><button type="button" class="round-btn story-keep" id="story-keep" aria-pressed="false" aria-label="Keep this story"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.5 7.2l2.4 2.4 4.6-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="round-btn story-next" id="story-next" aria-label="Show another story"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.2 1.8v3h-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><script type="application/json" id="story-data">["Ten 十 strokes on the sundial, the shadow ノ points straight up: <b>noon<\/b>.", "The sun at its highest: dry 干 the rice at <b>noon<\/b>.", "At <b>noon<\/b> the stick ノ casts no shadow over ten 十."]</script></section>
 <div class="sections">
 <details class="sec"><summary><span class="sl"><span class="icon sec-chev" aria-hidden="true"><svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="chevron-down">
@@ -573,27 +587,7 @@ details.ph > summary { height:40px; }
 <g id="chevron-down">
 <path id="Vector" d="M2.5 3.75L5 6.25L7.5 3.75" stroke-width="2" stroke-linecap="round" stroke="#261C76"/>
 </g>
-</svg></span><span class="sec-icon" aria-hidden="true" style="color:var(--brand)"><svg viewBox="0 0 24 24"><path d="M3.5 5.5c3-1 5.8-1 8.5.8 2.7-1.8 5.5-1.8 8.5-.8v13c-3-1-5.8-1-8.5.8-2.7-1.8-5.5-1.8-8.5-.8z" fill="var(--brand-soft)"/><path d="M3.5 5.5c3-1 5.8-1 8.5.8 2.7-1.8 5.5-1.8 8.5-.8v13c-3-1-5.8-1-8.5.8-2.7-1.8-5.5-1.8-8.5-.8zM12 6.3v13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span><h2>Vocabulary</h2></span><span class="count"><span class="count vc vc-N5">2</span><span class="count vc vc-N4">0</span><span class="count vc vc-N3">1</span><span class="count vc vc-N2">0</span><span class="count vc vc-N1">0</span><span class="count vc vc-all">5</span></span></summary><div class="vocab"><div class="picker" role="radiogroup" aria-label="Vocabulary level"><input type="radio" name="lvl" id="lv-N5" checked><label for="lv-N5">N5</label><input type="radio" name="lvl" id="lv-N4"><label for="lv-N4">N4</label><input type="radio" name="lvl" id="lv-N3"><label for="lv-N3">N3</label><input type="radio" name="lvl" id="lv-N2"><label for="lv-N2">N2</label><input type="radio" name="lvl" id="lv-N1"><label for="lv-N1">N1</label><input type="radio" name="lvl" id="lv-all"><label for="lv-all">All</label></div><div class="word" data-level="N5"><div class="word-main"><div class="word-head"><div class="wl"><button type="button" class="w word-ja" data-w="0" lang="ja" aria-haspopup="dialog">午後</button><span class="wr"><span lang="ja">ごご</span></span></div><span class="lv-wrap"><span class="lv">N5</span></span></div><div class="word-en">afternoon; p.m.</div></div><details class="sec ph"><summary><span class="sl"><span class="icon sec-chev" aria-hidden="true"><svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="chevron-down">
-<path id="Vector" d="M2.5 3.75L5 6.25L7.5 3.75" stroke-width="2" stroke-linecap="round" stroke="#261C76"/>
-</g>
-</svg></span><span class="sec-icon" aria-hidden="true" style="color:var(--brand)"><svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z" fill="var(--brand-soft)"/><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5zM8 9h8M8 12h5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span><h2>Phrases</h2></span><span class="count ph-all">3</span><span class="count ph-lvl">3</span></summary><ul class="phrases ph-all"><li><button type="button" class="phrase-btn" data-w="3" aria-haspopup="dialog"><span class="ph-ja" lang="ja">午後二時<span class="vb">です</span>。</span><span class="ph-en">It&#x27;s two o&#x27;clock in the afternoon.</span></button></li><li><button type="button" class="phrase-btn" data-w="5" aria-haspopup="dialog"><span class="ph-ja" lang="ja">午後八時<span class="vb">です</span>。</span><span class="ph-en">It&#x27;s eight o&#x27;clock at night.</span></button></li><li><button type="button" class="phrase-btn" data-w="7" aria-haspopup="dialog"><span class="ph-ja" lang="ja">午後<span class="pt">は</span>休み<span class="vb">だっ</span><span class="vb">た</span>。</span><span class="ph-en">We had the afternoon off.</span></button></li></ul><ul class="phrases ph-lvl"><li><button type="button" class="phrase-btn" data-w="7" aria-haspopup="dialog"><span class="ph-ja" lang="ja">午後<span class="pt">は</span>休み<span class="vb">だっ</span><span class="vb">た</span>。</span><span class="ph-en">We had the afternoon off.</span></button></li><li><button type="button" class="phrase-btn" data-w="9" aria-haspopup="dialog"><span class="ph-ja" lang="ja">午後<span class="pt">は</span>どう<span class="vb">だっ</span><span class="vb">た</span>？</span><span class="ph-en">How was your afternoon?</span></button></li><li><button type="button" class="phrase-btn" data-w="12" aria-haspopup="dialog"><span class="ph-ja" lang="ja">午後<span class="pt">は</span>何<span class="vb">やり</span><span class="vb">たい</span>？</span><span class="ph-en">What do you want to do in the afternoon?</span></button></li></ul></details></div><div class="word" data-level="N5"><div class="word-main"><div class="word-head"><div class="wl"><button type="button" class="w word-ja" data-w="13" lang="ja" aria-haspopup="dialog">午前</button><span class="wr"><span lang="ja">ごぜん</span></span></div><span class="lv-wrap"><span class="lv">N5</span></span></div><div class="word-en">morning; a.m.</div></div><details class="sec ph"><summary><span class="sl"><span class="icon sec-chev" aria-hidden="true"><svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="chevron-down">
-<path id="Vector" d="M2.5 3.75L5 6.25L7.5 3.75" stroke-width="2" stroke-linecap="round" stroke="#261C76"/>
-</g>
-</svg></span><span class="sec-icon" aria-hidden="true" style="color:var(--brand)"><svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z" fill="var(--brand-soft)"/><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5zM8 9h8M8 12h5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span><h2>Phrases</h2></span><span class="count ph-all">3</span><span class="count ph-lvl">3</span></summary><ul class="phrases ph-all"><li><button type="button" class="phrase-btn" data-w="14" aria-haspopup="dialog"><span class="ph-ja" lang="ja">午前８時<span class="vb">です</span>。</span><span class="ph-en">It’s 8:00 am.</span></button></li><li><button type="button" class="phrase-btn" data-w="17" aria-haspopup="dialog"><span class="ph-ja" lang="ja">彼<span class="pt">は</span>午前中<span class="pt">に</span><span class="vb">起き</span><span class="vb">た</span>。</span><span class="ph-en">He got up in the morning.</span></button></li><li><button type="button" class="phrase-btn" data-w="20" aria-haspopup="dialog"><span class="ph-ja" lang="ja">午前中<span class="pt">は</span>家<span class="pt">に</span><span class="vb">い</span><span class="vb">ます</span>。</span><span class="ph-en">I&#x27;ll be at home in the morning.</span></button></li></ul><ul class="phrases ph-lvl"><li><button type="button" class="phrase-btn" data-w="20" aria-haspopup="dialog"><span class="ph-ja" lang="ja">午前中<span class="pt">は</span>家<span class="pt">に</span><span class="vb">い</span><span class="vb">ます</span>。</span><span class="ph-en">I&#x27;ll be at home in the morning.</span></button></li><li><button type="button" class="phrase-btn" data-w="23" aria-haspopup="dialog"><span class="ph-ja" lang="ja">午前中<span class="pt">に</span><span class="vb">電話</span><span class="vb">し</span><span class="vb">ます</span><span class="pt">ね</span>。</span><span class="ph-en">I&#x27;ll give you a call in the morning.</span></button></li><li><button type="button" class="phrase-btn" data-w="26" aria-haspopup="dialog"><span class="ph-ja" lang="ja">午前中<span class="pt">に</span>テスト<span class="pt">が</span><span class="vb">ある</span><span class="pt">の</span>。</span><span class="ph-en">I&#x27;ve got an exam in the morning.</span></button></li></ul></details></div><div class="word" data-level="N3"><div class="word-main"><div class="word-head"><div class="wl"><button type="button" class="w word-ja" data-w="27" lang="ja" aria-haspopup="dialog">正午</button><span class="wr"><span lang="ja">しょうご</span></span></div><span class="lv-wrap"><span class="lv">N3</span></span></div><div class="word-en">noon; midday</div></div><details class="sec ph"><summary><span class="sl"><span class="icon sec-chev" aria-hidden="true"><svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="chevron-down">
-<path id="Vector" d="M2.5 3.75L5 6.25L7.5 3.75" stroke-width="2" stroke-linecap="round" stroke="#261C76"/>
-</g>
-</svg></span><span class="sec-icon" aria-hidden="true" style="color:var(--brand)"><svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z" fill="var(--brand-soft)"/><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5zM8 9h8M8 12h5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span><h2>Phrases</h2></span><span class="count ph-all">3</span><span class="count ph-lvl">3</span></summary><ul class="phrases ph-all"><li><button type="button" class="phrase-btn" data-w="29" aria-haspopup="dialog"><span class="ph-ja" lang="ja">正午<span class="pt">まで</span><span class="vb">待とう</span>。</span><span class="ph-en">I&#x27;ll wait till noon.</span></button></li><li><button type="button" class="phrase-btn" data-w="32" aria-haspopup="dialog"><span class="ph-ja" lang="ja">ベル<span class="pt">は</span>正午<span class="pt">に</span><span class="vb">鳴る</span>。</span><span class="ph-en">The bell rings at noon.</span></button></li><li><button type="button" class="phrase-btn" data-w="34" aria-haspopup="dialog"><span class="ph-ja" lang="ja">正午<span class="pt">に</span>東京<span class="pt">に</span><span class="vb">着い</span><span class="vb">た</span>。</span><span class="ph-en">I arrived in Tokyo at noon.</span></button></li></ul><ul class="phrases ph-lvl"><li><button type="button" class="phrase-btn" data-w="29" aria-haspopup="dialog"><span class="ph-ja" lang="ja">正午<span class="pt">まで</span><span class="vb">待とう</span>。</span><span class="ph-en">I&#x27;ll wait till noon.</span></button></li><li><button type="button" class="phrase-btn" data-w="32" aria-haspopup="dialog"><span class="ph-ja" lang="ja">ベル<span class="pt">は</span>正午<span class="pt">に</span><span class="vb">鳴る</span>。</span><span class="ph-en">The bell rings at noon.</span></button></li><li><button type="button" class="phrase-btn" data-w="34" aria-haspopup="dialog"><span class="ph-ja" lang="ja">正午<span class="pt">に</span>東京<span class="pt">に</span><span class="vb">着い</span><span class="vb">た</span>。</span><span class="ph-en">I arrived in Tokyo at noon.</span></button></li></ul></details></div><div class="word" data-level="unrated"><div class="word-main"><div class="word-head"><div class="wl"><button type="button" class="w word-ja" data-w="35" lang="ja" aria-haspopup="dialog">午</button><span class="wr"><span lang="ja">ひる</span></span></div><span class="lv-wrap"><span class="lv unrated">unrated</span></span></div><div class="word-en">noon; midday</div></div><details class="sec ph"><summary><span class="sl"><span class="icon sec-chev" aria-hidden="true"><svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="chevron-down">
-<path id="Vector" d="M2.5 3.75L5 6.25L7.5 3.75" stroke-width="2" stroke-linecap="round" stroke="#261C76"/>
-</g>
-</svg></span><span class="sec-icon" aria-hidden="true" style="color:var(--brand)"><svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z" fill="var(--brand-soft)"/><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5zM8 9h8M8 12h5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span><h2>Phrases</h2></span><span class="count ph-all">0</span><span class="count ph-lvl">0</span></summary><div class="ph-empty ph-all"><img src="../img/notebook.jpg" alt="" width="56" height="56"><p>No example phrases.</p></div><div class="ph-empty ph-lvl"><img src="../img/notebook.jpg" alt="" width="56" height="56"><p>No example phrases at exactly unrated.</p></div></details></div><div class="word" data-level="unrated"><div class="word-main"><div class="word-head"><div class="wl"><button type="button" class="w word-ja" data-w="36" lang="ja" aria-haspopup="dialog">午前中</button><span class="wr"><span lang="ja">ごぜんちゅう</span></span></div><span class="lv-wrap"><span class="lv unrated">unrated</span></span></div><div class="word-en">in the morning; during the morning</div></div><details class="sec ph"><summary><span class="sl"><span class="icon sec-chev" aria-hidden="true"><svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="chevron-down">
-<path id="Vector" d="M2.5 3.75L5 6.25L7.5 3.75" stroke-width="2" stroke-linecap="round" stroke="#261C76"/>
-</g>
-</svg></span><span class="sec-icon" aria-hidden="true" style="color:var(--brand)"><svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z" fill="var(--brand-soft)"/><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5zM8 9h8M8 12h5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span><h2>Phrases</h2></span><span class="count ph-all">3</span><span class="count ph-lvl">0</span></summary><ul class="phrases ph-all"><li><button type="button" class="phrase-btn" data-w="17" aria-haspopup="dialog"><span class="ph-ja" lang="ja">彼<span class="pt">は</span>午前中<span class="pt">に</span><span class="vb">起き</span><span class="vb">た</span>。</span><span class="ph-en">He got up in the morning.</span></button></li><li><button type="button" class="phrase-btn" data-w="20" aria-haspopup="dialog"><span class="ph-ja" lang="ja">午前中<span class="pt">は</span>家<span class="pt">に</span><span class="vb">い</span><span class="vb">ます</span>。</span><span class="ph-en">I&#x27;ll be at home in the morning.</span></button></li><li><button type="button" class="phrase-btn" data-w="23" aria-haspopup="dialog"><span class="ph-ja" lang="ja">午前中<span class="pt">に</span><span class="vb">電話</span><span class="vb">し</span><span class="vb">ます</span><span class="pt">ね</span>。</span><span class="ph-en">I&#x27;ll give you a call in the morning.</span></button></li></ul><div class="ph-empty ph-lvl"><img src="../img/notebook.jpg" alt="" width="56" height="56"><p>No example phrases at exactly unrated.</p></div></details></div><div class="vempty" data-level="N4"><img src="../img/notebook.jpg" alt="" width="120" height="120"><p class="ve-title">No words at exactly N4</p><p class="ve-sub">This kanji has words at N5 and N3. Try another level.</p></div><div class="vempty" data-level="N2"><img src="../img/notebook.jpg" alt="" width="120" height="120"><p class="ve-title">No words at exactly N2</p><p class="ve-sub">This kanji has words at N5 and N3. Try another level.</p></div><div class="vempty" data-level="N1"><img src="../img/notebook.jpg" alt="" width="120" height="120"><p class="ve-title">No words at exactly N1</p><p class="ve-sub">This kanji has words at N5 and N3. Try another level.</p></div><button type="button" class="see-all" hidden></button></div></details>
+</svg></span><span class="sec-icon" aria-hidden="true" style="color:var(--brand)"><svg viewBox="0 0 24 24"><path d="M3.5 5.5c3-1 5.8-1 8.5.8 2.7-1.8 5.5-1.8 8.5-.8v13c-3-1-5.8-1-8.5.8-2.7-1.8-5.5-1.8-8.5-.8z" fill="var(--brand-soft)"/><path d="M3.5 5.5c3-1 5.8-1 8.5.8 2.7-1.8 5.5-1.8 8.5-.8v13c-3-1-5.8-1-8.5.8-2.7-1.8-5.5-1.8-8.5-.8zM12 6.3v13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span><h2>Vocabulary</h2></span><span class="count"><span class="count">2</span></span></summary><div class="vocab"><div class="word" data-level="N5"><div class="word-main"><div class="word-head"><div class="wl"><button type="button" class="w word-ja" data-w="0" lang="ja" aria-haspopup="dialog">午後</button><span class="wr"><span lang="ja">ごご</span></span></div></div><div class="word-en">afternoon; p.m.</div></div></div><div class="word" data-level="N5"><div class="word-main"><div class="word-head"><div class="wl"><button type="button" class="w word-ja" data-w="8" lang="ja" aria-haspopup="dialog">午前</button><span class="wr"><span lang="ja">ごぜん</span></span></div></div><div class="word-en">morning; a.m.</div></div></div><button type="button" class="see-all" hidden></button></div></details>
 </div>
 </article>
 <nav class="deck-nav" aria-label="Cards"><div class="deck-nav-in"><a class="nav-btn nav-back" href="%E5%8C%97.html" aria-label="Back: 北" title="Back: 北"><span class="icon " aria-hidden="true"><svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -605,7 +599,7 @@ details.ph > summary { height:40px; }
 <path id="Vector" d="M3.5 1.5L7 5L3.5 8.5" stroke-width="2" stroke-linecap="square" stroke="#261C76"/>
 </g>
 </svg></span></a></div></nav>
-<div class="swipe-hint" id="swipe-hint" hidden><span style="transform:scaleX(-1);display:inline-flex"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.5 2.5L8 6L4.5 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Swipe to change card<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.5 2.5L8 6L4.5 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><button type="button" aria-label="Close the swipe hint"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 1.5L8.5 8.5M8.5 1.5L1.5 8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div><button type="button" class="kbd-btn" id="kbd-btn" aria-expanded="false" aria-controls="kbd-legend"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1" y="3.5" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M4 6.5h1M7.5 6.5h1M11 6.5h1M5 9.5h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Shortcuts</button><div class="kbd-legend" id="kbd-legend" role="region" aria-label="Keyboard shortcuts" hidden><h2>Keyboard</h2><div class="kbd-row"><kbd>←</kbd><kbd>→</kbd><span>Previous / next card</span></div><div class="kbd-row"><kbd>L</kbd><span>Mark as learned</span></div><div class="kbd-row"><kbd>Esc</kbd><span>Close a slide-up</span></div></div>
+<div class="swipe-hint" id="swipe-hint" hidden><span style="transform:scaleX(-1);display:inline-flex"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.5 2.5L8 6L4.5 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Swipe to change card<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.5 2.5L8 6L4.5 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><button type="button" aria-label="Close the swipe hint"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 1.5L8.5 8.5M8.5 1.5L1.5 8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
 </main>
 <dialog class="sheet" id="word-sheet" aria-labelledby="sheet-word"><div class="sheet-body" tabindex="-1" autofocus>
 <span class="sheet-handle" aria-hidden="true"></span>
@@ -613,13 +607,21 @@ details.ph > summary { height:40px; }
 <button type="button" class="nav-btn close-btn sheet-close" id="sheet-close" aria-label="Close"><span class="icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2L10 10M10 2L2 10" stroke="#310A3E" stroke-width="2" stroke-linecap="square"/></svg></span></button>
 <p class="sheet-ctx" id="sheet-ctx" lang="ja" hidden></p><div class="ckey" id="ckey-sheet" hidden><span class="ck vb">Verb</span><span class="ck pt">Particle</span><span class="ck-ul">Underlined = opens</span><button type="button" class="ck-x" aria-label="Close the colour key"><span class="icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2L10 10M10 2L2 10" stroke="#310A3E" stroke-width="2" stroke-linecap="square"/></svg></span></button></div>
 <p class="sheet-word" id="sheet-word" lang="ja"></p><p class="sheet-meaning" id="sheet-meaning"></p>
+<div class="sheet-acts"><button type="button" class="q-btn secondary sheet-ph" id="sheet-phrases" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5h-7.5L7 20.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z" fill="var(--brand-soft)" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M8 10h8M8 13h5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>Phrases</button>
 <button type="button" class="play" id="sheet-play" data-say="" aria-label="Play pronunciation"><span class="icon " aria-hidden="true"><svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="Audio / Play">
 <path id="Circle" d="M15.3333 8C15.3333 12.0501 12.0501 15.3333 8 15.3333C3.94991 15.3333 0.666667 12.0501 0.666667 8C0.666667 3.94991 3.94991 0.666667 8 0.666667C12.0501 0.666667 15.3333 3.94991 15.3333 8Z" stroke-width="1.33333" stroke="#261C76"/>
 <path id="Play" d="M6.39998 4.66667L11.0667 8L6.39998 11.3333V4.66667Z" fill="#261C76"/>
 </g>
-</svg></span></button>
+</svg></span></button></div>
 <p class="sheet-hint">Tap an underlined word to see it on its own.</p>
+</div></dialog>
+<dialog class="sheet ph-sheet" id="phrases-sheet" aria-labelledby="ph-sheet-title"><div class="sheet-body" tabindex="-1">
+<span class="sheet-handle" aria-hidden="true"></span>
+<button type="button" class="nav-btn back-btn sheet-back" id="ph-sheet-back" aria-label="Back to the word"><span class="icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 10 10" fill="none"><path d="M8.5 5H1.5M4.5 1.5L1 5L4.5 8.5" stroke="#310A3E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+<button type="button" class="nav-btn close-btn sheet-close" id="ph-sheet-close" aria-label="Close"><span class="icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2L10 10M10 2L2 10" stroke="#310A3E" stroke-width="2" stroke-linecap="square"/></svg></span></button>
+<p class="ph-sheet-title" id="ph-sheet-title"><b>Phrases</b><span lang="ja" id="ph-sheet-word"></span></p>
+<div class="ph-sheet-list" id="ph-sheet-list"></div>
 </div></dialog>
 <dialog class="sheet stroke-sheet" id="stroke-sheet" aria-labelledby="stroke-title"><div class="sheet-body">
 <span class="sheet-handle" aria-hidden="true"></span>
@@ -634,7 +636,7 @@ details.ph > summary { height:40px; }
 <button type="button" class="nav-btn sc-btn" id="stroke-next" aria-label="Next stroke">
 <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 4l6 5-6 5zM13 4v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 </div></dialog><script type="application/json" id="stroke-data">["M37.5,9.14c0.06,0.7,0.22,1.85-0.11,2.83C35.25,18.25,27,29.62,17.5,39", "M32.13,27.28c2.75,0.09,4.3-0.07,5.82-0.21c12.92-1.2,20.78-2.82,33.1-4.68c2.49-0.38,4.69-0.24,5.95,0.03", "M13.88,54.53c3,0.72,7.23,0.71,9.74,0.46c19.64-1.99,42.64-4.99,63-6.16c4.22-0.24,6.77,0.22,8.89,0.45", "M53.06,28.13c1.03,1.03,1.79,2.37,1.79,4.33c0,0.88-0.02,44.17-0.13,61.04c-0.02,2.88-0.03,4.96-0.05,5.88"]</script>
-<script type="application/json" id="words-data">[{"w": "午後", "r": "ごご", "f": [{"text": "午", "reading": "ご"}, {"text": "後", "reading": "ご"}], "m": "afternoon; p.m.", "a": "../audio/cd8c7e86fec387ea.mp3"}, {"w": "二", "r": "に", "f": [{"text": "二", "reading": "に"}], "m": "two; 2", "a": "../audio/57ce8403044e3f00.mp3"}, {"w": "時", "r": "じ", "f": [{"text": "時", "reading": "じ"}], "m": "hour; o'clock", "a": "../audio/56fa2fde128355fb.mp3"}, {"w": "午後二時です。", "r": "午後二時です。", "m": "It's two o'clock in the afternoon.", "p": 1, "g": [{"s": [{"text": "午", "reading": "ご"}, {"text": "後", "reading": "ご"}], "i": 0}, {"s": [{"text": "二", "reading": "に"}], "i": 1}, {"s": [{"text": "時", "reading": "じ"}], "i": 2}, {"s": [{"text": "です", "c": "vb"}]}, {"s": [{"text": "。"}]}], "a": "../audio/5e60f9971e6a619b.mp3"}, {"w": "八", "r": "はち", "f": [{"text": "八", "reading": "はち"}], "m": "eight; 8", "a": "../audio/c1847ee7c4f654bd.mp3"}, {"w": "午後八時です。", "r": "午後八時です。", "m": "It's eight o'clock at night.", "p": 1, "g": [{"s": [{"text": "午", "reading": "ご"}, {"text": "後", "reading": "ご"}], "i": 0}, {"s": [{"text": "八", "reading": "はち"}], "i": 4}, {"s": [{"text": "時", "reading": "じ"}], "i": 2}, {"s": [{"text": "です", "c": "vb"}]}, {"s": [{"text": "。"}]}], "a": "../audio/39162e5dab2d7178.mp3"}, {"w": "休み", "r": "やすみ", "f": [{"text": "休", "reading": "やす"}, {"text": "み"}], "m": "rest; recess; respite", "a": "../audio/79ffe7cec150db7d.mp3"}, {"w": "午後は休みだった。", "r": "午後は休みだった。", "m": "We had the afternoon off.", "p": 1, "g": [{"s": [{"text": "午", "reading": "ご"}, {"text": "後", "reading": "ご"}], "i": 0}, {"s": [{"text": "は", "c": "pt"}]}, {"s": [{"text": "休", "reading": "やす"}, {"text": "み"}], "i": 6}, {"s": [{"text": "だっ", "c": "vb"}]}, {"s": [{"text": "た", "c": "vb"}]}, {"s": [{"text": "。"}]}], "a": "../audio/30ff1a930e4d3195.mp3"}, {"w": "どう", "r": "どう", "f": [{"text": "どう"}], "m": "how; in what way; how about", "a": "../audio/c07ee2124d037f85.mp3"}, {"w": "午後はどうだった？", "r": "午後はどうだった？", "m": "How was your afternoon?", "p": 1, "g": [{"s": [{"text": "午", "reading": "ご"}, {"text": "後", "reading": "ご"}], "i": 0}, {"s": [{"text": "は", "c": "pt"}]}, {"s": [{"text": "どう"}], "i": 8}, {"s": [{"text": "だっ", "c": "vb"}]}, {"s": [{"text": "た", "c": "vb"}]}, {"s": [{"text": "？"}]}], "a": "../audio/c8dc9f8bbcb8a684.mp3"}, {"w": "何", "r": "なに", "f": [{"text": "何", "reading": "なに"}], "m": "what", "a": "../audio/0f07d75da7591b1e.mp3"}, {"w": "やる", "r": "やる", "f": [{"text": "やる"}], "m": "to do; to undertake; to perform", "a": "../audio/6a2a9d4f2d14a9e7.mp3"}, {"w": "午後は何やりたい？", "r": "午後は何やりたい？", "m": "What do you want to do in the afternoon?", "p": 1, "g": [{"s": [{"text": "午", "reading": "ご"}, {"text": "後", "reading": "ご"}], "i": 0}, {"s": [{"text": "は", "c": "pt"}]}, {"s": [{"text": "何", "reading": "なん"}], "i": 10}, {"s": [{"text": "やり", "c": "vb"}], "i": 11}, {"s": [{"text": "たい", "c": "vb"}]}, {"s": [{"text": "？"}]}], "a": "../audio/44d77b3e0575fb38.mp3"}, {"w": "午前", "r": "ごぜん", "f": [{"text": "午", "reading": "ご"}, {"text": "前", "reading": "ぜん"}], "m": "morning; a.m.", "a": "../audio/1358cc784d12f846.mp3"}, {"w": "午前８時です。", "r": "午前８時です。", "m": "It’s 8:00 am.", "p": 1, "g": [{"s": [{"text": "午", "reading": "ご"}, {"text": "前", "reading": "ぜん"}], "i": 13}, {"s": [{"text": "８"}]}, {"s": [{"text": "時", "reading": "じ"}], "i": 2}, {"s": [{"text": "です", "c": "vb"}]}, {"s": [{"text": "。"}]}], "a": "../audio/4a9b98af9ff03cb8.mp3"}, {"w": "彼", "r": "かれ", "f": [{"text": "彼", "reading": "かれ"}], "m": "he; him", "a": "../audio/88d165d5aeb6fa1e.mp3"}, {"w": "起きる", "r": "おきる", "f": [{"text": "起", "reading": "お"}, {"text": "きる"}], "m": "to get up; to rise; to blaze up (fire)", "a": "../audio/2bdc9183addc7f0f.mp3"}, {"w": "彼は午前中に起きた。", "r": "彼は午前中に起きた。", "m": "He got up in the morning.", "p": 1, "g": [{"s": [{"text": "彼", "reading": "かれ"}], "i": 15}, {"s": [{"text": "は", "c": "pt"}]}, {"s": [{"text": "午", "reading": "ご"}, {"text": "前", "reading": "ぜん"}], "i": 13}, {"s": [{"text": "中", "reading": "ちゅう"}]}, {"s": [{"text": "に", "c": "pt"}]}, {"s": [{"text": "起", "reading": "お", "c": "vb"}, {"text": "き", "c": "vb"}], "i": 16}, {"s": [{"text": "た", "c": "vb"}]}, {"s": [{"text": "。"}]}], "a": "../audio/9ef0e6b8299510c2.mp3"}, {"w": "家", "r": "いえ", "f": [{"text": "家", "reading": "いえ"}], "m": "house; residence; dwelling", "a": "../audio/d4f620ed74838dc1.mp3"}, {"w": "いる", "r": "いる", "f": [{"text": "いる"}], "m": "to be (of animate objects); to exist", "a": "../audio/1c3ebf225e5895a7.mp3"}, {"w": "午前中は家にいます。", "r": "午前中は家にいます。", "m": "I'll be at home in the morning.", "p": 1, "g": [{"s": [{"text": "午", "reading": "ご"}, {"text": "前", "reading": "ぜん"}], "i": 13}, {"s": [{"text": "中", "reading": "ちゅう"}]}, {"s": [{"text": "は", "c": "pt"}]}, {"s": [{"text": "家", "reading": "いえ"}], "i": 18}, {"s": [{"text": "に", "c": "pt"}]}, {"s": [{"text": "い", "c": "vb"}], "i": 19}, {"s": [{"text": "ます", "c": "vb"}]}, {"s": [{"text": "。"}]}], "a": "../audio/f384868c9d034d4a.mp3"}, {"w": "電話", "r": "でんわ", "f": [{"text": "電", "reading": "でん"}, {"text": "話", "reading": "わ"}], "m": "telephone call; phone call", "a": "../audio/b5473134a5575d19.mp3"}, {"w": "する", "r": "する", "f": [{"text": "する"}], "m": "to do; to carry out; to perform", "a": "../audio/386f894a64273eaa.mp3"}, {"w": "午前中に電話しますね。", "r": "午前中に電話しますね。", "m": "I'll give you a call in the morning.", "p": 1, "g": [{"s": [{"text": "午", "reading": "ご"}, {"text": "前", "reading": "ぜん"}], "i": 13}, {"s": [{"text": "中", "reading": "ちゅう"}]}, {"s": [{"text": "に", "c": "pt"}]}, {"s": [{"text": "電", "reading": "でん", "c": "vb"}, {"text": "話", "reading": "わ", "c": "vb"}], "i": 21}, {"s": [{"text": "し", "c": "vb"}], "i": 22}, {"s": [{"text": "ます", "c": "vb"}]}, {"s": [{"text": "ね", "c": "pt"}]}, {"s": [{"text": "。"}]}], "a": "../audio/64935d609eeb902d.mp3"}, {"w": "テスト", "r": "てすと", "f": [{"text": "テスト"}], "m": "test (of ability, knowledge, etc.); exam; examination", "a": "../audio/09ef2b789c3055b6.mp3"}, {"w": "ある", "r": "ある", "f": [{"text": "ある"}], "m": "to be; to exist; to live", "a": "../audio/9e6112fd8fd1c094.mp3"}, {"w": "午前中にテストがあるの。", "r": "午前中にテストがあるの。", "m": "I've got an exam in the morning.", "p": 1, "g": [{"s": [{"text": "午", "reading": "ご"}, {"text": "前", "reading": "ぜん"}], "i": 13}, {"s": [{"text": "中", "reading": "ちゅう"}]}, {"s": [{"text": "に", "c": "pt"}]}, {"s": [{"text": "テスト"}], "i": 24}, {"s": [{"text": "が", "c": "pt"}]}, {"s": [{"text": "ある", "c": "vb"}], "i": 25}, {"s": [{"text": "の", "c": "pt"}]}, {"s": [{"text": "。"}]}], "a": "../audio/d6aa3424bca517b2.mp3"}, {"w": "正午", "r": "しょうご", "f": [{"text": "正", "reading": "しょう"}, {"text": "午", "reading": "ご"}], "m": "noon; midday", "a": "../audio/c6ccec2523fc42fc.mp3"}, {"w": "待つ", "r": "まつ", "f": [{"text": "待", "reading": "ま"}, {"text": "つ"}], "m": "to wait", "a": "../audio/0209d696b2c5ed13.mp3"}, {"w": "正午まで待とう。", "r": "正午まで待とう。", "m": "I'll wait till noon.", "p": 1, "g": [{"s": [{"text": "正", "reading": "しょう"}, {"text": "午", "reading": "ご"}], "i": 27}, {"s": [{"text": "まで", "c": "pt"}]}, {"s": [{"text": "待", "reading": "ま", "c": "vb"}, {"text": "とう", "c": "vb"}], "i": 28}, {"s": [{"text": "。"}]}], "a": "../audio/05e5289ef49f120d.mp3"}, {"w": "ベル", "r": "べる", "f": [{"text": "ベル"}], "m": "bell", "a": "../audio/ea35d0b2e4b52eac.mp3"}, {"w": "鳴る", "r": "なる", "f": [{"text": "鳴", "reading": "な"}, {"text": "る"}], "m": "to sound; to ring; to resound", "a": "../audio/1f72fea5b94ed212.mp3"}, {"w": "ベルは正午に鳴る。", "r": "ベルは正午に鳴る。", "m": "The bell rings at noon.", "p": 1, "g": [{"s": [{"text": "ベル"}], "i": 30}, {"s": [{"text": "は", "c": "pt"}]}, {"s": [{"text": "正", "reading": "しょう"}, {"text": "午", "reading": "ご"}], "i": 27}, {"s": [{"text": "に", "c": "pt"}]}, {"s": [{"text": "鳴", "reading": "な", "c": "vb"}, {"text": "る", "c": "vb"}], "i": 31}, {"s": [{"text": "。"}]}], "a": "../audio/8e8a877f24336c25.mp3"}, {"w": "着く", "r": "つく", "f": [{"text": "着", "reading": "つ"}, {"text": "く"}], "m": "to arrive at; to reach", "a": "../audio/e6b178cea3c3817e.mp3"}, {"w": "正午に東京に着いた。", "r": "正午に東京に着いた。", "m": "I arrived in Tokyo at noon.", "p": 1, "g": [{"s": [{"text": "正", "reading": "しょう"}, {"text": "午", "reading": "ご"}], "i": 27}, {"s": [{"text": "に", "c": "pt"}]}, {"s": [{"text": "東", "reading": "とう"}, {"text": "京", "reading": "きょう"}]}, {"s": [{"text": "に", "c": "pt"}]}, {"s": [{"text": "着", "reading": "つ", "c": "vb"}, {"text": "い", "c": "vb"}], "i": 33}, {"s": [{"text": "た", "c": "vb"}]}, {"s": [{"text": "。"}]}], "a": "../audio/c7a6642ca754a388.mp3"}, {"w": "午", "r": "ひる", "f": [{"text": "午", "reading": "ひる"}], "m": "noon; midday", "a": "../audio/c677983be7854beb.mp3"}, {"w": "午前中", "r": "ごぜんちゅう", "f": [{"text": "午", "reading": "ご"}, {"text": "前", "reading": "ぜん"}, {"text": "中", "reading": "ちゅう"}], "m": "in the morning; during the morning", "a": "../audio/b23085c41e36b24e.mp3"}]</script><script>
+<script type="application/json" id="words-data">[{"w": "午後", "r": "ごご", "f": [{"text": "午", "reading": "ご"}, {"text": "後", "reading": "ご"}], "m": "afternoon; p.m.", "a": "../audio/cd8c7e86fec387ea.mp3", "ph": [2, 4, 7]}, {"w": "休み", "r": "やすみ", "f": [{"text": "休", "reading": "やす"}, {"text": "み"}], "m": "rest; recess; respite", "a": "../audio/79ffe7cec150db7d.mp3"}, {"w": "午後は休みだった。", "r": "午後は休みだった。", "m": "We had the afternoon off.", "p": 1, "g": [{"s": [{"text": "午", "reading": "ご"}, {"text": "後", "reading": "ご"}], "i": 0}, {"s": [{"text": "は", "c": "pt"}]}, {"s": [{"text": "休", "reading": "やす"}, {"text": "み"}], "i": 1}, {"s": [{"text": "だっ", "c": "vb"}]}, {"s": [{"text": "た", "c": "vb"}]}, {"s": [{"text": "。"}]}], "a": "../audio/30ff1a930e4d3195.mp3"}, {"w": "どう", "r": "どう", "f": [{"text": "どう"}], "m": "how; in what way; how about", "a": "../audio/c07ee2124d037f85.mp3"}, {"w": "午後はどうだった？", "r": "午後はどうだった？", "m": "How was your afternoon?", "p": 1, "g": [{"s": [{"text": "午", "reading": "ご"}, {"text": "後", "reading": "ご"}], "i": 0}, {"s": [{"text": "は", "c": "pt"}]}, {"s": [{"text": "どう"}], "i": 3}, {"s": [{"text": "だっ", "c": "vb"}]}, {"s": [{"text": "た", "c": "vb"}]}, {"s": [{"text": "？"}]}], "a": "../audio/c8dc9f8bbcb8a684.mp3"}, {"w": "何", "r": "なに", "f": [{"text": "何", "reading": "なに"}], "m": "what", "a": "../audio/0f07d75da7591b1e.mp3"}, {"w": "やる", "r": "やる", "f": [{"text": "やる"}], "m": "to do; to undertake; to perform", "a": "../audio/6a2a9d4f2d14a9e7.mp3"}, {"w": "午後は何やりたい？", "r": "午後は何やりたい？", "m": "What do you want to do in the afternoon?", "p": 1, "g": [{"s": [{"text": "午", "reading": "ご"}, {"text": "後", "reading": "ご"}], "i": 0}, {"s": [{"text": "は", "c": "pt"}]}, {"s": [{"text": "何", "reading": "なん"}], "i": 5}, {"s": [{"text": "やり", "c": "vb"}], "i": 6}, {"s": [{"text": "たい", "c": "vb"}]}, {"s": [{"text": "？"}]}], "a": "../audio/44d77b3e0575fb38.mp3"}, {"w": "午前", "r": "ごぜん", "f": [{"text": "午", "reading": "ご"}, {"text": "前", "reading": "ぜん"}], "m": "morning; a.m.", "a": "../audio/1358cc784d12f846.mp3", "ph": [11, 14, 17]}, {"w": "家", "r": "いえ", "f": [{"text": "家", "reading": "いえ"}], "m": "house; residence; dwelling", "a": "../audio/d4f620ed74838dc1.mp3"}, {"w": "いる", "r": "いる", "f": [{"text": "いる"}], "m": "to be (of animate objects); to exist", "a": "../audio/1c3ebf225e5895a7.mp3"}, {"w": "午前中は家にいます。", "r": "午前中は家にいます。", "m": "I'll be at home in the morning.", "p": 1, "g": [{"s": [{"text": "午", "reading": "ご"}, {"text": "前", "reading": "ぜん"}], "i": 8}, {"s": [{"text": "中", "reading": "ちゅう"}]}, {"s": [{"text": "は", "c": "pt"}]}, {"s": [{"text": "家", "reading": "いえ"}], "i": 9}, {"s": [{"text": "に", "c": "pt"}]}, {"s": [{"text": "い", "c": "vb"}], "i": 10}, {"s": [{"text": "ます", "c": "vb"}]}, {"s": [{"text": "。"}]}], "a": "../audio/f384868c9d034d4a.mp3"}, {"w": "電話", "r": "でんわ", "f": [{"text": "電", "reading": "でん"}, {"text": "話", "reading": "わ"}], "m": "telephone call; phone call", "a": "../audio/b5473134a5575d19.mp3"}, {"w": "する", "r": "する", "f": [{"text": "する"}], "m": "to do; to carry out; to perform", "a": "../audio/386f894a64273eaa.mp3"}, {"w": "午前中に電話しますね。", "r": "午前中に電話しますね。", "m": "I'll give you a call in the morning.", "p": 1, "g": [{"s": [{"text": "午", "reading": "ご"}, {"text": "前", "reading": "ぜん"}], "i": 8}, {"s": [{"text": "中", "reading": "ちゅう"}]}, {"s": [{"text": "に", "c": "pt"}]}, {"s": [{"text": "電", "reading": "でん", "c": "vb"}, {"text": "話", "reading": "わ", "c": "vb"}], "i": 12}, {"s": [{"text": "し", "c": "vb"}], "i": 13}, {"s": [{"text": "ます", "c": "vb"}]}, {"s": [{"text": "ね", "c": "pt"}]}, {"s": [{"text": "。"}]}], "a": "../audio/64935d609eeb902d.mp3"}, {"w": "テスト", "r": "てすと", "f": [{"text": "テスト"}], "m": "test (of ability, knowledge, etc.); exam; examination", "a": "../audio/09ef2b789c3055b6.mp3"}, {"w": "ある", "r": "ある", "f": [{"text": "ある"}], "m": "to be; to exist; to live", "a": "../audio/9e6112fd8fd1c094.mp3"}, {"w": "午前中にテストがあるの。", "r": "午前中にテストがあるの。", "m": "I've got an exam in the morning.", "p": 1, "g": [{"s": [{"text": "午", "reading": "ご"}, {"text": "前", "reading": "ぜん"}], "i": 8}, {"s": [{"text": "中", "reading": "ちゅう"}]}, {"s": [{"text": "に", "c": "pt"}]}, {"s": [{"text": "テスト"}], "i": 15}, {"s": [{"text": "が", "c": "pt"}]}, {"s": [{"text": "ある", "c": "vb"}], "i": 16}, {"s": [{"text": "の", "c": "pt"}]}, {"s": [{"text": "。"}]}], "a": "../audio/d6aa3424bca517b2.mp3"}]</script><script>
 // Light haptics on Android (iPhone browsers ignore it); respects the phone's own vibration settings
 const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch {} };
 (() => {
@@ -667,11 +669,12 @@ const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch {
     document.querySelectorAll(".ckey").forEach(k => { k.hidden = true; });
   });
   const ctx = document.getElementById("sheet-ctx");
-  let fromPhrase = null;
+  let fromPhrase = null, current = null, listWord = null;   // listWord: the phrase came from that word's Phrases list
   const show = (id, parent) => {
     const w = data[id];
     fromPhrase = parent;
-    back.hidden = parent == null;
+    back.hidden = parent == null && !(listWord != null && w.p);
+    back.setAttribute("aria-label", parent != null ? "Back to the phrase" : "Back to the phrases");
     sheet.classList.toggle("is-phrase", !!w.p);
     sheet.classList.toggle("has-words", !!(w.g && w.g.some(g => g.i != null)));
     sheetKey.hidden = !w.p || keyClosed();
@@ -689,17 +692,43 @@ const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch {
     play.dataset.audio = w.a || "";             // recorded clip (VOICEVOX); device voice if none
     play.classList.toggle("has-audio", !!w.a);
     play.setAttribute("aria-label", w.p ? "Play phrase" : "Play " + w.w);
+    current = id; document.getElementById("sheet-phrases").hidden = !w.ph;   // headwords only
     if (!sheet.open) { if (sheet.showModal) sheet.showModal(); else alert(w.w + " (" + w.r + "): " + w.m); }
   };
   document.addEventListener("click", e => {
     const b = e.target.closest(".w, .phrase-btn");
-    if (!b) return;
+    if (!b || b.classList.contains("ph-open")) return;
+    if (!sheet.contains(b)) listWord = null;   // opened from the card, not from inside the slide-up
     show(b.dataset.w, b.dataset.in ?? null);
   });
-  back.addEventListener("click", () => fromPhrase != null && show(fromPhrase, null));
+  back.addEventListener("click", () => {
+    if (fromPhrase != null) show(fromPhrase, null);
+    else if (listWord != null) { const w = listWord; listWord = null; show(w, null); openList(); }   // the word again, its list on top
+  });
+  // Phrases: a slide-up on top of the word's, listing its phrases; tapping one shows it in the word slide-up
+  const phSheet = document.getElementById("phrases-sheet"), phList = document.getElementById("ph-sheet-list");
+  const phJa = p => p.g.map(g => { const t = esc(g.s.map(x => x.text).join("")), c = colourOf(g.s); return c ? `<span class="${c}">${t}</span>` : t; }).join("");
+  const openList = () => {
+    const w = data[current]; if (!w || !w.ph) return;
+    document.getElementById("ph-sheet-word").textContent = w.w;
+    phList.innerHTML = w.ph.length
+      ? '<ul class="phrases">' + w.ph.map(i => `<li><button type="button" class="phrase-btn ph-open" data-p="${i}"><span class="ph-ja" lang="ja">${phJa(data[i])}</span><span class="ph-en">${esc(data[i].m)}</span></button></li>`).join("") + "</ul>"
+      : '<div class="ph-empty"><img src="../img/notebook.jpg" alt="" width="56" height="56"><p>No example phrases for this word yet.</p></div>';
+    if (phSheet.showModal) phSheet.showModal();
+  };
+  document.getElementById("sheet-phrases").addEventListener("click", openList);
+  phList.addEventListener("click", e => { const b = e.target.closest(".ph-open"); if (!b) return; e.stopPropagation(); phSheet.close(); listWord = current; show(b.dataset.p, null); });
+  document.getElementById("ph-sheet-back").addEventListener("click", () => phSheet.close());   // the word's slide-up is underneath
+  document.getElementById("ph-sheet-close").addEventListener("click", () => { phSheet.close(); sheet.close(); });
+  phSheet.addEventListener("click", e => { if (e.target === phSheet) phSheet.close(); });
   document.getElementById("sheet-close").addEventListener("click", () => sheet.close());
   sheet.addEventListener("click", e => { if (e.target === sheet) sheet.close(); }); // tap outside
 })();
+document.querySelectorAll(".rmore").forEach(b => b.addEventListener("click", () => {
+  const box = b.closest(".readings"), open = box.classList.toggle("open");
+  b.setAttribute("aria-expanded", open);
+  b.querySelector(".rmore-l").textContent = open ? "Show fewer" : b.dataset.more;
+}));
 (() => {
   const { deck, kanji } = document.body.dataset;
   if (deck) { try { localStorage.setItem("last:" + deck, kanji); localStorage.setItem("lastat:" + deck, Date.now());
@@ -743,23 +772,17 @@ const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch {
                  { duration: 260, easing: "cubic-bezier(.2,.8,.3,1)" }); }
 
   // Keyboard (desktop)
-  const btn = document.getElementById("kbd-btn"), legend = document.getElementById("kbd-legend");
-  const showLegend = on => { legend.hidden = !on; btn.setAttribute("aria-expanded", on); };
-  btn.addEventListener("click", e => { e.stopPropagation(); showLegend(legend.hidden); });
-  document.addEventListener("click", e => { if (!legend.hidden && !legend.contains(e.target)) showLegend(false); });
-  if (get("keys:seen") === "next") { put("keys:seen", "1"); showLegend(true); }  // first key moved card: show it here
+  // (the Shortcuts button and legend were removed; the keys still work)
   document.addEventListener("keydown", e => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.key === "Escape" && !legend.hidden) { showLegend(false); return; }
     if (document.querySelector("dialog[open]")) return;            // a sheet handles its own keys (Esc closes it)
     if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
     const link = e.key === "ArrowLeft" ? prev : e.key === "ArrowRight" ? next : null;
     const learn = e.key === "l" || e.key === "L";
     if (!link && !learn) return;
     e.preventDefault();
-    const first = !get("keys:seen");
-    if (learn) { document.querySelector(".learn").click(); if (first) { put("keys:seen", "1"); showLegend(true); } }
-    else { if (first) put("keys:seen", "next"); go(link); }
+    if (learn) document.querySelector(".learn").click();
+    else go(link);
   });
 
   // Swipe (phones): the card follows the finger; past 70px it slides out and the next card opens
@@ -792,11 +815,11 @@ const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch {
   window.addEventListener("pageshow", () => { card.style.transition = "none"; card.style.transform = ""; });  // back button
 })();
 (() => {
-  // Long word lists: the picked level shows 5 words, then "See all N words". Picking another level
-  // starts capped again.
+  // Long word lists: 5 words, then "See all N words".
   const vocab = document.querySelector(".vocab");
   if (!vocab) return;
   const btn = vocab.querySelector(".see-all"), CAP = 5;
+  if (!btn) return;   // no words at this level: nothing to cap
   let open = false;
   const apply = () => {
     const picked = vocab.querySelector("input[name=lvl]:checked");
@@ -864,6 +887,9 @@ const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch {
   keep.addEventListener("click", () => { kept = kept === idx ? null : idx; set(kept); render(); });
   next.addEventListener("click", () => { idx = (idx + 1) % stories.length; moved = true; render(); });
   render();
+  // Coming back to a card whose story was kept: show only the story, no prompt or buttons.
+  // (Right after ✓ the row stays, so a mistaken tap can still be undone.)
+  if (kept !== null) box.classList.add("settled");
 })();
 
 (() => {
@@ -885,7 +911,7 @@ const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch {
   dots.innerHTML = D.map(() => "<i></i>").join("");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let i = 0, t0 = 0, raf = 0, playing = false, pausedAt = 0, finished = false;
-  const dur = k => Math.max(350, lens[k] * 9);              // ms per stroke, by length
+  const dur = k => Math.max(460, lens[k] * 12);             // ms per stroke, by length (about 30% slower than before)
   const setStroke = (k, frac) => { const p = paths[k]; p.style.strokeDasharray = lens[k]; p.style.strokeDashoffset = lens[k] * (1 - frac);
     const pt = p.getPointAtLength(lens[k] * frac); tip.setAttribute("cx", pt.x); tip.setAttribute("cy", pt.y); };
   const showUI = () => { const s = paths[Math.min(i, D.length - 1)].getPointAtLength(0); badge.setAttribute("transform", `translate(${s.x + 6} ${s.y - 6})`);
@@ -894,7 +920,7 @@ const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch {
   const reset = () => { cancelAnimationFrame(raf); i = 0; finished = false; paths.forEach((p, k) => setStroke(k, 0)); showUI(); };
   const frame = now => { const f = Math.min(1, (now - t0) / dur(i)); setStroke(i, f);
     if (f < 1) { raf = requestAnimationFrame(frame); return; }
-    if (i < D.length - 1) { i++; showUI(); t0 = now + 180; raf = requestAnimationFrame(frame); }
+    if (i < D.length - 1) { i++; showUI(); t0 = now + 240; raf = requestAnimationFrame(frame); }
     else { i = D.length; showUI(); i = D.length - 1; playing = false; finished = true; pause.classList.add("paused"); pause.setAttribute("aria-label", "Play"); tip.setAttribute("cx", -10); } };
   const play = () => { playing = true; pause.classList.remove("paused"); pause.setAttribute("aria-label", "Pause"); t0 = performance.now() - pausedAt; pausedAt = 0; raf = requestAnimationFrame(frame); };
   const stop = () => { if (!playing) return; playing = false; cancelAnimationFrame(raf); pausedAt = performance.now() - t0; pause.classList.add("paused"); pause.setAttribute("aria-label", "Play"); };

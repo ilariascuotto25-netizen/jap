@@ -88,9 +88,9 @@ body.card-page .card { height:auto; overflow:visible; }
 .ve-sub { margin:0; font-size:13px; color:var(--muted); }
 /* Navigation. Phones: swipe the card left/right; the edges of the neighbouring cards peek in, and a
    one-time hint above the bar explains it. Desktop: ← → change card, L toggles Learned, Esc closes a
-   sheet; a "Shortcuts" button opens the legend, which also opens by itself the first time. */
+   sheet. */
 body.card-page main { overflow-x:clip; }
-.swipe-hint, .kbd-btn, .kbd-legend { display:none; }
+.swipe-hint { display:none; }
 @media (hover: none) and (pointer: coarse) {
   body.card-page .card { touch-action:pan-y; }
   body.card-page.has-prev main::before, body.card-page.has-next main::after {
@@ -104,20 +104,6 @@ body.card-page main { overflow-x:clip; }
 .swipe-hint svg { flex:none; }
 .swipe-hint button { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; padding:0; border:0;
                      border-radius:50%; background:none; color:inherit; cursor:pointer; }
-@media (hover: hover) {
-  .kbd-btn { position:fixed; right:16px; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:6; display:inline-flex; align-items:center; gap:6px;
-             height:32px; padding:0 12px; border:0; border-radius:999px; background:var(--button); color:var(--brand);
-             box-shadow:inset 0 0 0 1px var(--line), var(--soft-shadow); font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
-  .kbd-btn:hover { background:var(--brand-soft); }
-  .kbd-btn:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
-  .kbd-legend:not([hidden]) { position:fixed; right:16px; bottom:calc(126px + env(safe-area-inset-bottom)); z-index:6; display:block; width:260px;
-                              padding:14px 16px; border-radius:14px; background:var(--card); box-shadow:var(--shadow), inset 0 0 0 1px var(--line); }
-}
-.kbd-legend h2 { margin-bottom:4px; }
-.kbd-row { display:flex; align-items:center; gap:8px; margin-top:8px; font-size:14px; }
-.kbd-row span { margin-left:4px; }
-kbd { min-width:24px; height:24px; padding:0 6px; display:inline-flex; align-items:center; justify-content:center; border-radius:6px;
-      box-shadow:inset 0 0 0 1px var(--hover-line); color:var(--brand); font:700 12px/1 -apple-system,system-ui,sans-serif; }
 /* Touch screens have no hover: a tap would leave the tooltip stuck, so they get none
    (the Learned pill's own label and colour say what happened) */
 @media (hover: none) {
@@ -132,6 +118,15 @@ kbd { min-width:24px; height:24px; padding:0 6px; display:inline-flex; align-ite
 .rv { flex:1; display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:14px; }
 .rv .ro { font-size:12px; }
 .ro { color:var(--muted); }
+/* Long readings: the extra rows open in place from a quiet muted line aligned with the readings */
+.readings.long:not(.open) .rx { display:none; }
+.rmore { position:relative; align-self:flex-start; display:inline-flex; align-items:center; gap:4px; margin:0; padding:2px 0 2px 36px;
+         border:0; background:none; font:inherit; font-size:12px; color:var(--muted); cursor:pointer; }
+.rmore::after { content:""; position:absolute; left:28px; right:-8px; top:50%; height:44px; transform:translateY(-50%); }  /* 44px tap area */
+.rmore svg { width:8px; height:6px; transition:transform .2s; }
+.readings.open .rmore svg { transform:rotate(180deg); }
+.rmore:hover { color:var(--brand); }
+.rmore:focus-visible { outline:2px solid var(--brand); outline-offset:2px; border-radius:4px; }
 
 .lv { display:inline-block; font-size:11.5px; font-weight:700; letter-spacing:.02em; line-height:1.5;
       padding:1px 7px; border-radius:999px; background:var(--light-gray); color:var(--tag-ink); white-space:nowrap; }
@@ -163,7 +158,14 @@ h2 { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.
 .picker input:checked + label { background:var(--pick); color:var(--pick-ink); border-color:var(--pick); }
 .picker input:focus-visible + label { outline:2px solid var(--brand); outline-offset:2px; }
 
-.word { display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:16px 0; }
+.word { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:16px 0; }
+.vocab .word .word-ja { position:static; }
+.vocab .word .word-ja::after { content:""; position:absolute; inset:0; border-radius:12px; }   /* whole row: headword, kana, meaning */
+/* hover and press tint the whole row, the same area the tap covers; the headword's own hover is off here */
+.vocab .word { border-radius:12px; transition:background .15s; }
+.vocab .word .word-ja:hover { background:none; }
+@media (hover: hover) { .vocab .word:hover { background:var(--read-tint); } }
+.vocab .word:has(.word-ja:active) { background:var(--brand-soft); }
 /* Word and meaning: Light accent line on the left */
 .word-main { align-self:stretch; display:flex; flex-direction:column; gap:4px; padding-left:12px;
              border-left:3px solid var(--line); }
@@ -251,8 +253,19 @@ dialog.sheet::backdrop { background:rgba(26,20,77,.35); }
 .ck-x:focus-visible { outline:2px solid var(--brand); outline-offset:1px; }
 details.ph .ckey { margin:10px 10px 0; }
 details.ph .ckey .ck-ul { display:none; } /* no underlines on the card */
-.sheet .ckey { margin:40px auto 0; } /* clears the × and ← buttons */
+.sheet .ckey { margin:52px auto 0; } /* clears the × and ← buttons */
 .sheet .ckey:not([hidden]) ~ .sheet-word { margin-top:16px; }
+/* ▶ with, on its left, Phrases (secondary button, same 44px height); the pair is centred */
+.sheet-acts { display:flex; align-items:center; justify-content:center; gap:12px; }
+.sheet .sheet-ph { width:auto; height:44px; padding:0 20px 0 16px; font-size:15px; display:inline-flex; align-items:center; gap:8px; }
+.sheet-ph svg { width:20px; height:20px; flex:none; }
+.sheet-ph[hidden] { display:none; }
+/* Nested slide-up: the word's phrases (design to be reviewed) */
+.ph-sheet .sheet-body { text-align:left; max-height:80vh; overflow:auto; }
+.ph-sheet-title { display:flex; flex-direction:column; align-items:center; gap:2px; margin:8px 0 16px; text-align:center; }
+.ph-sheet-title b { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--brand); }
+.ph-sheet-title span { font-size:15px; color:var(--muted); }
+.ph-sheet-list .phrases { margin:0; }
 .sheet-hint { display:none; margin:16px 0 0; font-size:12px; color:var(--muted); } /* under ▶; the sheet keeps its 32px bottom padding */
 .sheet.is-phrase.has-words .sheet-hint { display:block; }
 .sheet-back { position:absolute; top:12px; left:12px; border:0; box-shadow:inset 0 0 0 1px var(--line), var(--soft-shadow); background:var(--button); cursor:pointer; }
@@ -492,7 +505,7 @@ details.ph .sec-icon { width:16px; height:16px; }
 :where(.nav-btn, .round-btn, .a-play, .chip, button.w, label[for^="lv-"], details.ph > summary, .swipe-hint button, .sync-btn)::after {
   content:""; position:absolute; inset:min(0px, calc((100% - 44px) / 2)); }
 :where(.round-btn, .a-play, .chip, button.w, label[for^="lv-"], .swipe-hint button, .sync-btn) { position:relative; }
-:where(.nav-btn):not(.sheet-close) { position:relative; }
+:where(.nav-btn):not(.sheet-close, .sheet-back) { position:relative; }   /* the sheet ← and × stay pinned in the corners */
 details.sec > summary { min-height:44px; padding-top:12px; padding-bottom:12px; }
 details.ph > summary { height:40px; }
 
