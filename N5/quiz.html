@@ -99,7 +99,7 @@ body.card-page main { overflow-x:clip; }
     font-size:14px; font-weight:700; white-space:nowrap; box-shadow:0 4px 16px rgba(26,20,77,.18); }
 }
 .swipe-hint svg { flex:none; }
-.swipe-hint button { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0; border:0;
+.swipe-hint button { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; padding:0; border:0;
                      border-radius:50%; background:none; color:inherit; cursor:pointer; }
 @media (hover: hover) {
   .kbd-btn { position:fixed; right:16px; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:6; display:inline-flex; align-items:center; gap:6px;
@@ -155,7 +155,7 @@ h2 { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.
 .vocab { padding:8px 14px; }
 .picker { display:flex; flex-wrap:wrap; gap:6px 4px; padding-bottom:12px; }
 .picker input { position:absolute; opacity:0; pointer-events:none; }
-.picker label { font-size:12.8px; font-weight:700; padding:4px 9px; border-radius:999px; cursor:pointer;
+.picker label { font-size:14px; font-weight:700; line-height:34px; padding:0 8px; min-width:40px; text-align:center; border-radius:999px; cursor:pointer;
                 border:1px solid var(--line); color:var(--brand); }
 .picker input:checked + label { background:var(--pick); color:var(--pick-ink); border-color:var(--pick); }
 .picker input:focus-visible + label { outline:2px solid var(--brand); outline-offset:2px; }
@@ -167,7 +167,7 @@ h2 { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.
 .word-head { align-self:stretch; display:flex; justify-content:space-between; align-items:flex-end; gap:8px; }
 .wl { display:flex; flex-wrap:wrap; align-items:flex-end; gap:4px 10px; min-width:0; }
 .lv-wrap { padding-bottom:6px; flex:none; }
-.word-ja { font-size:22.4px; font-weight:700; line-height:1.3; }
+.word-ja { font-size:28px; font-weight:700; line-height:40px; }
 .wr { display:flex; align-items:center; gap:8px; padding-bottom:3px; font-size:16px; }
 .word-en { font-size:16px; color:var(--muted); }
 
@@ -207,7 +207,7 @@ ul.phrases { list-style:none; margin:0; padding:6px 4px; display:flex; flex-dire
 .pt, .vb { color:var(--ink); border-radius:4px; padding:0 2px; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
 .pt { background:var(--particle-tint); }
 .vb { background:var(--verb-tint); }
-.w.word-ja { font-size:22.4px; font-weight:700; line-height:1.3; } /* headwords keep their size as buttons */
+.w.word-ja { font-size:28px; font-weight:700; line-height:40px; padding:0 4px; margin:0 -4px; } /* tappable headwords match the plain ones */
 /* Bottom sheet: slides up from the bottom; closes with ×, Esc or a tap outside */
 dialog.sheet { position:fixed; inset:auto 0 0 0; margin:0 auto; padding:0; width:100%; max-width:592px; max-height:85vh;
                border:0; border-radius:20px 20px 0 0; background:var(--card); color:var(--ink);
@@ -284,6 +284,7 @@ details.ph .ckey .ck-ul { display:none; } /* no underlines on the card */
 .nav-back, .nav-next { width:44px; padding:0; justify-content:center; }
 .nav-back svg, .nav-next svg { width:14px; height:14px; }
 .close-btn, .back-btn, .continue-btn, .quiz-btn, .transfer-btn { flex:none; width:36px; height:36px; padding:0; justify-content:center; }
+.close-btn, .back-btn { width:44px; height:44px; }   /* bigger controls (audit, option B) */
 /* Continue: beside the deck's progress bar; tooltip like "Mark as learned" */
 .bar-row { display:flex; align-items:center; gap:12px; }
 .bar-row .progress { flex:1; }
@@ -382,7 +383,7 @@ body.deck-page main { height:auto; display:block; padding:16px; }
 /* List / Grid switch */
 .view-tabs { flex:none; display:inline-flex; gap:2px; padding:3px; background:var(--switch); border-radius:999px;
              box-shadow:inset 0 0 0 1px var(--line); }
-.view-tabs button { display:inline-flex; align-items:center; justify-content:center; width:34px; height:30px; padding:0; border:0;
+.view-tabs button { display:inline-flex; align-items:center; justify-content:center; width:44px; height:38px; padding:0; border:0;
                     border-radius:999px; background:none; color:var(--brand); font:inherit; font-size:12.8px;
                     font-weight:700; cursor:pointer; transition:background .12s, color .12s; }
 .view-tabs button:hover { background:var(--switch-hover); }
@@ -522,7 +523,7 @@ button.nav-btn { border:0; cursor:pointer; font:inherit; }
           box-shadow:var(--soft-shadow); display:flex; flex-direction:column; gap:24px; }
 .q-label { margin:0 0 10px; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--brand); }
 .chips { display:flex; flex-wrap:wrap; gap:6px; }
-.chip { font:inherit; font-size:12.8px; font-weight:700; line-height:1.5; padding:4px 12px; border-radius:999px; cursor:pointer;
+.chip { font:inherit; font-size:14px; font-weight:700; line-height:34px; padding:0 14px; border-radius:999px; cursor:pointer;
         background:var(--card); color:var(--brand); border:1px solid var(--line); }
 .chip[aria-pressed="true"] { background:var(--pick); color:var(--pick-ink); border-color:var(--pick); }
 .chip:disabled { opacity:.4; cursor:default; }
@@ -540,6 +541,11 @@ button.nav-btn { border:0; cursor:pointer; font:inherit; }
 .cr-edit { font-size:14px; font-weight:700; color:var(--brand); }
 /* Quiz type: radio cards */
 .types { display:flex; flex-direction:column; gap:10px; }
+/* Next / Next board: a fixed glass footer (like the card's Mark as learned bar), shown once there is something to go on to */
+.q-bar { display:none; }
+.view:has(.feedback:not([hidden])) .q-bar-fb, .q-bar-m:has(#m-next:not([hidden])) { display:block; }
+.view:has(.feedback:not([hidden])), .view:has(#m-next:not([hidden])) { padding-bottom:calc(84px + env(safe-area-inset-bottom)); }
+.q-bar .q-btn { width:100%; }
 .q-foot { display:flex; flex-direction:column; align-items:center; gap:10px; padding-top:20px; }
 .q-summary { margin:0; font-size:13px; color:var(--muted); text-align:center; }
 /* Picker: the whole screen for the grid; the button stays at the bottom */
@@ -574,7 +580,7 @@ button.nav-btn { border:0; cursor:pointer; font:inherit; }
 .answer-row { position:relative; }
 .answer-row .answer { width:100%; }
 /* Reading quiz: play the word on the right answer, next to its check */
-.a-play { position:absolute; top:50%; right:52px; transform:translateY(-50%); width:32px; height:32px; padding:0;
+.a-play { position:absolute; top:50%; right:52px; transform:translateY(-50%); width:40px; height:40px; padding:0;
           display:flex; align-items:center; justify-content:center; border-radius:50%; cursor:pointer;
           background:var(--card); border:1px solid var(--learn-on); color:var(--learn-ink); }
 .a-play:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
@@ -751,7 +757,8 @@ button.nav-btn { border:0; cursor:pointer; font:inherit; }
 <div class="feedback" id="feedback" aria-live="polite" hidden><div><p class="fb-title" id="fb-title"></p>
 <p class="fb-body" id="fb-body"></p></div>
 <div class="ai-box why" id="why" hidden><div class="ai-head"><p class="ai-label">Why?</p><span class="ai-tag"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0c.4 2.6 1.4 3.6 5 5-3.6 1.4-4.6 2.4-5 5-.4-2.6-1.4-3.6-5-5 3.6-1.4 4.6-2.4 5-5z" fill="currentColor"/></svg>AI</span></div><p class="ai-text why-text" id="why-text"></p></div>
-<button type="button" class="q-btn" id="next">Next</button></div>
+</div>
+<div class="deck-nav q-bar q-bar-fb"><div class="deck-nav-in"><button type="button" class="q-btn" id="next">Next</button></div></div>
 </section><section class="view" id="view-match" aria-label="Matching" hidden>
 <div class="top-row"><div class="progress" role="progressbar" aria-labelledby="m-count-top">
 <div class="progress-legend"><span id="m-count-top">Board 1 of 2</span><span id="m-pct">0%</span></div>
@@ -764,7 +771,8 @@ button.nav-btn { border:0; cursor:pointer; font:inherit; }
 <div class="m-board" id="m-board"></div>
 <div class="spacer"></div>
 <div class="m-foot"><p class="m-msg" id="m-msg" aria-live="polite"></p><div class="ai-box why" id="m-why" hidden><div class="ai-head"><p class="ai-label">Why?</p><span class="ai-tag"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0c.4 2.6 1.4 3.6 5 5-3.6 1.4-4.6 2.4-5 5-.4-2.6-1.4-3.6-5-5 3.6-1.4 4.6-2.4 5-5z" fill="currentColor"/></svg>AI</span></div><p class="ai-text why-text" id="m-why-text"></p></div><p class="m-count" id="m-count"></p>
-<button type="button" class="q-btn" id="m-next" hidden>Next board</button></div>
+</div>
+<div class="deck-nav q-bar q-bar-m"><div class="deck-nav-in"><button type="button" class="q-btn" id="m-next" hidden>Next board</button></div></div>
 </section><section class="view" id="view-results" aria-labelledby="results-title" hidden>
 <header class="q-head" style="margin-bottom:16px"><h1 id="results-title" tabindex="-1" data-focus>Quiz results</h1>
 <a class="nav-btn close-btn" href="index.html" aria-label="Close, back to N5 kanji"><span class="icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2L10 10M10 2L2 10" stroke="#310A3E" stroke-width="2" stroke-linecap="square"/></svg></span></a></header>
