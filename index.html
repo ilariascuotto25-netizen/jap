@@ -316,7 +316,9 @@ a.deck-card:focus-visible { outline:2px solid var(--brand); outline-offset:2px; 
 .tag { display:inline-block; padding:1px 8px; border-radius:999px; font-size:11.5px; font-weight:700;
        line-height:1.5; letter-spacing:.02em; white-space:nowrap; }
 .tag-progress { background:var(--pick); color:var(--pick-ink); }
-.tag-learned { background:var(--learn-on); color:var(--learn-ink); }
+.tag-learned { padding:3px 8px; font-size:12px; line-height:16px; letter-spacing:.08em;   /* Figma Tag · Learned: pale mint, mint border */
+               background:#e8f6ec; color:#1d5631; box-shadow:inset 0 0 0 1px var(--learn-on); }
+@media (prefers-color-scheme: dark) { .tag-learned { background:#1d3526; color:#eaf7ee; } }
 .tag-soon { background:var(--tag); color:var(--tag-ink); }
 /* keeps "Coming soon" tags in line with the tags of decks that have a chevron */
 .dc-chev-space { flex:none; width:10px; }
@@ -515,15 +517,58 @@ body.main-page main { min-height:100%; display:flex; flex-direction:column; }
 .cr-use { display:block; font-size:13px; }
 .cr-by { display:block; font-size:12px; color:var(--muted); }
 .cr-note { margin:0; font-size:12px; color:var(--muted); }
+
+body.main-page main { justify-content:flex-start; padding-top:24px; padding-bottom:24px; }
+.main-top { display:flex; flex-direction:column; gap:4px; }
+.main-top .deck-head { margin-bottom:0; }
+/* the title shrinks with the screen instead of breaking (≈5.7em wide; leaves room for Sync) */
+.deck-head.main-head h1.logo { font-size:clamp(26px, calc((100vw - 140px) / 5.8), 44px); line-height:1.1; white-space:nowrap; }
+@media (max-width:359px) { .main-head { gap:8px; } .sync-btn { padding:0 10px; }
+  .levels .dc-head { flex-direction:column; align-items:flex-start; gap:4px; } }   /* N5 JLPT above its learned tag */
+.main-sub { margin:0; font-size:14px; line-height:21px; color:var(--muted); }
+.sync-btn { flex:none; display:inline-flex; align-items:center; gap:4px; height:36px; padding:0 12px; border-radius:999px;
+            border:1px solid var(--line); background:var(--card); color:var(--brand); box-shadow:0 1px 2px rgba(0,0,0,.05);
+            font:inherit; font-size:12px; font-weight:700; line-height:16px; letter-spacing:.08em; cursor:pointer; transition:background .12s; }
+.sync-btn:hover { background:var(--brand-soft); }
+.sync-btn:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+.home-hero { display:flex; flex-direction:column; gap:16px; margin:24px 0; padding:16px; border-radius:20px;
+             background:var(--card); border:1px solid var(--line); box-shadow:0 1px 2px rgba(0,0,0,.05); }
+.home-hero-art { aspect-ratio:311 / 160; border-radius:16px; overflow:hidden; }   /* same crop at every width */
+.home-hero-art img { display:block; width:100%; height:100%; object-fit:cover; object-position:bottom;
+                     transform:scale(1.25); transform-origin:bottom; }
+@media (prefers-color-scheme: dark) {   /* the brush art is drawn on white: turn it into light ink on the dark card */
+  .home-hero-art img { filter:invert(1) hue-rotate(180deg) brightness(.92); mix-blend-mode:screen; } }
+.home-hero-title { margin:0; text-transform:none; letter-spacing:0; font-size:18px; line-height:25px; font-weight:700; color:var(--ink); }
+.home-hero-text { margin:4px 0 0; font-size:14px; line-height:21px; color:var(--muted); }
+.home-cta { display:flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 24px; border-radius:999px;
+            background:var(--pick); color:var(--pick-ink); text-decoration:none; font-size:14px; font-weight:700; line-height:20px;
+            box-shadow:0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1); transition:opacity .12s, transform .08s; }
+.home-cta:hover { opacity:.9; }
+.home-cta:active { transform:scale(.97); }
+.home-cta:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+.levels { display:flex; flex-direction:column; gap:12px; }
+.levels .dc-head { flex-wrap:nowrap; }
+.upcoming { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; padding:12px 16px; border-radius:16px;
+            background:var(--light-gray); border:1px solid var(--line); }
+.up-label { display:flex; align-items:center; gap:8px; white-space:nowrap; font-size:13px; line-height:18px; color:var(--muted); }
+.up-label svg { flex:none; }
+.up-pills { display:flex; gap:4px; }
+.up-pill { padding:3px 8px; border-radius:999px; background:var(--card); border:1px solid var(--line);
+           font-size:12px; font-weight:700; line-height:16px; letter-spacing:.08em; color:var(--muted); }
+.credits-link { font-weight:700; letter-spacing:.08em; text-underline-offset:4px; }
 </style></head>
 <body class="deck-page main-page"><main>
-<header class="deck-head main-head"><h1 class="logo">Manabi <span class="logo-ja" lang="ja">学び</span></h1><button type="button" class="nav-btn transfer-btn" id="transfer-btn" aria-haspopup="dialog" aria-label="Transfer progress" data-tip="Transfer progress"><span class="icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3" stroke="#310A3E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></header>
-<div class="hero"><div class="hero-text"><p class="hero-title">Kanji, one card<br>at a time</p><p class="hero-sub">Start with N5: 79 kanji with words, phrases and audio.</p></div><img src="img/fuji.svg" alt="" width="132" height="132"></div>
-<nav class="decks" aria-label="JLPT levels"><a class="deck-card" href="N5/level.html" data-level="N5"><span class="dc-level">N5</span><span class="dc-body"><span class="dc-title">N5 JLPT</span></span><span class="icon " aria-hidden="true"><svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+<header class="main-top"><div class="deck-head main-head"><h1 class="logo">Manabi <span class="logo-ja" lang="ja">学び</span></h1><button type="button" class="sync-btn" id="transfer-btn" aria-haspopup="dialog" aria-label="Sync progress between devices"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg><span>Sync</span></button></div>
+<p class="main-sub">Japanese, one step at a time.</p></header>
+<article class="home-hero"><div class="home-hero-art"><img src="img/fuji-brush.jpg" alt="Brush painting of Mount Fuji at dawn" width="1000" height="558"></div>
+<div><h2 class="home-hero-title">Start with N5</h2><p class="home-hero-text">Begin your Japanese journey with 79 essential kanji, vocabulary, and native audio.</p></div>
+<a class="home-cta" href="N5/index.html">Open N5 deck<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></article>
+<section class="levels" aria-labelledby="levels-h"><h2 id="levels-h">Levels</h2>
+<nav class="decks" aria-label="JLPT levels"><a class="deck-card" href="N5/level.html" data-level="N5"><span class="dc-level">N5</span><span class="dc-body"><span class="dc-head"><span class="dc-title">N5 JLPT</span><span class="tag tag-learned learned-count">0 learned</span></span></span><span class="icon " aria-hidden="true"><svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="icon/chevron-right">
 <path id="Vector" d="M3.5 1.5L7 5L3.5 8.5" stroke-width="2" stroke-linecap="square" stroke="#261C76"/>
 </g>
-</svg></span></a><div class="deck-card soon" aria-disabled="true"><span class="dc-level">N4</span><span class="dc-body"><span class="dc-title">N4 JLPT</span></span><span class="dc-lock" aria-label="Locked"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="2.5" y="6" width="9" height="6.5" rx="1.5" fill="currentColor"/><path d="M4.5 6V4.5a2.5 2.5 0 015 0V6" stroke="currentColor" stroke-width="1.6"/></svg></span></div><div class="deck-card soon" aria-disabled="true"><span class="dc-level">N3</span><span class="dc-body"><span class="dc-title">N3 JLPT</span></span><span class="dc-lock" aria-label="Locked"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="2.5" y="6" width="9" height="6.5" rx="1.5" fill="currentColor"/><path d="M4.5 6V4.5a2.5 2.5 0 015 0V6" stroke="currentColor" stroke-width="1.6"/></svg></span></div><div class="deck-card soon" aria-disabled="true"><span class="dc-level">N2</span><span class="dc-body"><span class="dc-title">N2 JLPT</span></span><span class="dc-lock" aria-label="Locked"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="2.5" y="6" width="9" height="6.5" rx="1.5" fill="currentColor"/><path d="M4.5 6V4.5a2.5 2.5 0 015 0V6" stroke="currentColor" stroke-width="1.6"/></svg></span></div><div class="deck-card soon" aria-disabled="true"><span class="dc-level">N1</span><span class="dc-body"><span class="dc-title">N1 JLPT</span></span><span class="dc-lock" aria-label="Locked"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="2.5" y="6" width="9" height="6.5" rx="1.5" fill="currentColor"/><path d="M4.5 6V4.5a2.5 2.5 0 015 0V6" stroke="currentColor" stroke-width="1.6"/></svg></span></div></nav>
+</svg></span></a></nav><div class="upcoming"><span class="up-label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Upcoming levels</span><span class="up-pills"><span class="up-pill">N4</span><span class="up-pill">N3</span><span class="up-pill">N2</span><span class="up-pill">N1</span></span></div></section>
 <button type="button" class="credits-link" id="credits-link" aria-haspopup="dialog">Show credits</button><dialog class="sheet credits" id="credits-sheet" aria-labelledby="credits-title"><div class="sheet-body"><span class="sheet-handle" aria-hidden="true"></span><button type="button" class="nav-btn close-btn sheet-close" id="credits-close" aria-label="Close"><span class="icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2L10 10M10 2L2 10" stroke="#310A3E" stroke-width="2" stroke-linecap="square"/></svg></span></button><h2 class="cr-title" id="credits-title">Credits</h2><div class="cr-list"><section class="cr-group"><h3>Audio</h3><ul><li><a href="https://voiceseven.com/" target="_blank" rel="noopener">VOICEVOX:No.7</a><span class="cr-use">Voice of words and phrases</span><span class="cr-by">No.7 製作委員会 · free non-commercial use with credit</span></li></ul></section><section class="cr-group"><h3>Dictionary</h3><ul><li><a href="https://www.edrdg.org/jmdict/j_jmdict.html" target="_blank" rel="noopener">JMdict</a><span class="cr-use">Word readings and meanings</span><span class="cr-by">EDRDG · CC BY-SA 4.0</span></li><li><a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC2</a><span class="cr-use">Kanji meanings and readings</span><span class="cr-by">EDRDG · CC BY-SA 4.0</span></li><li><a href="https://www.edrdg.org/krad/kradinf.html" target="_blank" rel="noopener">KRADFILE</a><span class="cr-use">Radicals</span><span class="cr-by">EDRDG · CC BY-SA 4.0</span></li><li><a href="https://github.com/Doublevil/JmdictFurigana" target="_blank" rel="noopener">JmdictFurigana</a><span class="cr-use">Furigana</span><span class="cr-by">Doublevil · CC BY-SA 4.0</span></li></ul></section><section class="cr-group"><h3>Example phrases</h3><ul><li><a href="https://tatoeba.org/" target="_blank" rel="noopener">Tatoeba</a><span class="cr-use">Example sentences and translations</span><span class="cr-by">Tatoeba contributors · CC BY 2.0 FR</span></li></ul></section><section class="cr-group"><h3>Stroke order</h3><ul><li><a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a><span class="cr-use">Stroke order of each kanji</span><span class="cr-by">Ulrich Apel · CC BY-SA 3.0</span></li></ul></section><section class="cr-group"><h3>JLPT levels</h3><ul><li><a href="http://www.tanos.co.uk/jlpt/" target="_blank" rel="noopener">Tanos JLPT lists</a><span class="cr-use">Kanji and word levels (unofficial)</span><span class="cr-by">Jonathan Waller · CC BY 4.0</span></li></ul></section><section class="cr-group"><h3>Tools</h3><ul><li><a href="https://github.com/svdC1/kotobase" target="_blank" rel="noopener">kotobase</a><span class="cr-use">Compiled dictionary database</span><span class="cr-by">svdc · MIT</span></li><li><a href="https://github.com/polm/fugashi" target="_blank" rel="noopener">fugashi + UniDic</a><span class="cr-use">Splitting phrases into words</span><span class="cr-by">MIT · BSD</span></li><li><a href="https://codeberg.org/miurahr/pykakasi" target="_blank" rel="noopener">pykakasi</a><span class="cr-use">Romaji</span><span class="cr-by">GPL-3.0</span></li></ul></section><p class="cr-note">JLPT levels come from unofficial lists: the JLPT has published no official lists since 2010. The word data in this app is a derived work of CC BY-SA data and is shared under the same licence.</p></div></div></dialog><dialog class="app-dialog t-dialog" id="t-dialog" aria-labelledby="t-title"><div id="t-body"></div></dialog></main><script type="application/json" id="decks-data">{"N5": ["日", "一", "国", "人", "年", "大", "十", "二", "本", "中", "長", "出", "三", "時", "行", "見", "月", "後", "前", "生", "五", "間", "上", "東", "四", "今", "金", "九", "入", "学", "高", "円", "子", "外", "八", "六", "下", "来", "気", "小", "七", "山", "話", "女", "北", "午", "百", "書", "先", "名", "川", "千", "水", "半", "男", "西", "電", "校", "語", "土", "木", "聞", "食", "車", "何", "南", "万", "毎", "白", "天", "母", "火", "右", "読", "友", "左", "休", "父", "雨"]}</script><script>
 (() => {
   const decks = JSON.parse(document.getElementById("decks-data").textContent);   // {N5: [kanji…]}
@@ -721,5 +766,14 @@ body.main-page main { min-height:100%; display:flex; flex-direction:column; }
   document.getElementById("credits-link").addEventListener("click", () => sheet.showModal && sheet.showModal());
   document.getElementById("credits-close").addEventListener("click", () => sheet.close());
   sheet.addEventListener("click", e => { if (e.target === sheet) sheet.close(); });  // tap outside
+})();
+
+(() => {
+  const decks = JSON.parse(document.getElementById("decks-data").textContent);
+  const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  document.querySelectorAll(".levels [data-level]").forEach(a => {
+    const n = (decks[a.dataset.level] || []).filter(k => get("learned:" + k) === "1").length;
+    a.querySelector(".learned-count").textContent = n + " learned";
+  });
 })();
 </script></body></html>
