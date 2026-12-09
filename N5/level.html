@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>N5 JLPT</title><style>
+<title>N5 JLPT · Manabi 学び</title><style>
 :root { --bg:#f9f7fd; --card:#fff; --ink:#1d1b18; --muted:#6b665e; --line:#eae6f7;
         --brand:#310a3e; --brand-soft:#eae6f7; --tag:#eee9f0; --tag-ink:#6b665e; --unrated:#9a948a;
         --pick:#310a3e; --pick-ink:#fff; --button:#fff; --switch:#fff; --switch-hover:#eae6f7; --shadow:0 4px 24px rgba(26,20,77,.12); --soft-shadow:0 1px 2px rgba(49,10,62,.06), 0 2px 8px rgba(49,10,62,.06);
@@ -316,11 +316,11 @@ a.deck-card:focus-visible { outline:2px solid var(--brand); outline-offset:2px; 
 .tag-learned { padding:3px 8px; font-size:12px; line-height:16px; letter-spacing:.08em;   /* Figma Tag · Learned: pale mint, mint border */
                background:#e8f6ec; color:#1d5631; box-shadow:inset 0 0 0 1px var(--learn-on); }
 @media (prefers-color-scheme: dark) { .tag-learned { background:#1d3526; color:#eaf7ee; } }
-.tag-soon { background:var(--tag); color:var(--tag-ink); }
+.tag-soon { padding:3px 8px; font-size:12px; line-height:16px; letter-spacing:.08em;   /* Figma Tag · Coming soon: white pill, border */
+            background:var(--card); color:var(--muted); box-shadow:inset 0 0 0 1px var(--line); }
 /* keeps "Coming soon" tags in line with the tags of decks that have a chevron */
 .dc-chev-space { flex:none; width:10px; }
 .deck-card.soon { opacity:.5; }
-.deck-card.soon > .tag-soon { flex:none; background:var(--light-gray); color:var(--muted); }   /* Coming soon, on the right */
 .dc-level-glyph { font-size:22px; }                     /* 字, は */
 .dc-level-small { font-size:16px; font-weight:700; }   /* 人間, ^_^ */
 /* Locked level: grey circle with a lock where the chevron would be */
@@ -428,11 +428,10 @@ body.card-page .card::after { z-index:-2; bottom:-22px; left:26px; right:26px; b
 .phrase-btn:hover, .phrase-btn:active { background:none; box-shadow:inset 0 0 0 1.5px var(--hover-line); }
 /* Info boxes and hints: white to pale lilac, lighter border, inner highlight */
 .ckey, .q-banner, .r-learn { background:var(--info-grad); box-shadow:inset 0 0 0 1px var(--info-line), 0 4px 12px -4px rgba(91,43,181,.08); }
-/* The kanji on a genkō-yōshi practice square, in today's font */
+/* The kanji on a plain practice square, in today's font: light border, no guides
+   (the stroke-order slide-up keeps the dashed genkō-yōshi guides and the stronger border) */
 .card > header .kanji { flex:none; width:104px; height:104px; display:flex; align-items:center; justify-content:center; font-size:76px; line-height:1;
-  border-radius:10px; box-shadow:inset 0 0 0 1.5px var(--hover-line);
-  background:repeating-linear-gradient(to bottom, var(--guide) 0 3px, transparent 3px 7px) center / 1px 100% no-repeat,
-             repeating-linear-gradient(to right, var(--guide) 0 3px, transparent 3px 7px) center / 100% 1px no-repeat, var(--card); }
+  border-radius:10px; box-shadow:inset 0 0 0 1.5px var(--line); background:var(--card); }
 /* Section icons in the Radicals / Vocabulary / Phrases headers */
 .sec-icon { flex:none; display:inline-flex; width:18px; height:18px; }
 details.ph .sec-icon { width:16px; height:16px; }
@@ -498,15 +497,73 @@ details.ph .sec-icon { width:16px; height:16px; }
 .ai-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .ai-label { margin:0; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--ai-ink); }
 .ai-text { margin:0; font-size:15px; line-height:1.5; color:var(--ink, #1d1b18); }
+
+body.main-page main { justify-content:flex-start; padding-top:24px; padding-bottom:24px; }
+.main-top { display:flex; flex-direction:column; gap:4px; }
+.main-top .deck-head { margin-bottom:0; }
+.level-page .deck-head { margin-bottom:0; }
+/* the title shrinks with the screen instead of breaking (≈5.7em wide; leaves room for Sync) */
+.deck-head.main-head h1.logo { font-size:clamp(26px, calc((100vw - 140px) / 5.8), 44px); line-height:1.1; white-space:nowrap; }
+@media (max-width:359px) { .main-head { gap:8px; } .sync-btn { padding:0 10px; }
+  .levels .dc-head { flex-direction:column; align-items:flex-start; gap:4px; }   /* N5 JLPT above its learned tag */
+  .ms-row { flex-wrap:wrap; }                                                      /* Coming soon under the text */
+  .ms-row > .tag-soon { order:3; margin-left:52px; } .ms-row .ms-body { flex:1 1 calc(100% - 52px); } }
+.main-sub { margin:0; font-size:14px; line-height:21px; color:var(--muted); }
+.sync-btn { flex:none; display:inline-flex; align-items:center; gap:4px; height:36px; padding:0 12px; border-radius:999px;
+            border:1px solid var(--line); background:var(--card); color:var(--brand); box-shadow:0 1px 2px rgba(0,0,0,.05);
+            font:inherit; font-size:12px; font-weight:700; line-height:16px; letter-spacing:.08em; cursor:pointer; transition:background .12s; }
+.sync-btn:hover { background:var(--brand-soft); }
+.sync-btn:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+.home-hero { display:flex; flex-direction:column; gap:16px; margin:24px 0; padding:16px; border-radius:20px;
+             background:var(--card); border:1px solid var(--line); box-shadow:0 1px 2px rgba(0,0,0,.05); }
+.home-hero-art { aspect-ratio:311 / 160; border-radius:16px; overflow:hidden; }   /* same crop at every width */
+.home-hero-art img { display:block; width:100%; height:100%; object-fit:cover; object-position:bottom;
+                     transform:scale(1.25); transform-origin:bottom; }
+.home-hero-art.plain { aspect-ratio:326 / 176; }   /* N5 page brush: whole picture, no zoom */
+.home-hero-art.plain img { transform:none; object-position:center; filter:brightness(1.05) contrast(1.05); mix-blend-mode:multiply; }
+@media (prefers-color-scheme: dark) {   /* the brush art is drawn on white: turn it into light ink on the dark card */
+  .home-hero-art img, .home-hero-art.plain img { filter:invert(1) hue-rotate(180deg) brightness(.92); mix-blend-mode:screen; }
+  .home-hero-art.plain img { filter:invert(1) hue-rotate(180deg) contrast(1.25) brightness(.9); } }   /* its paper is off-white */
+.home-hero-title { margin:0; text-transform:none; letter-spacing:0; font-size:18px; line-height:25px; font-weight:700; color:var(--ink); }
+.home-hero-text { margin:4px 0 0; font-size:14px; line-height:21px; color:var(--muted); }
+.home-cta { display:flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 24px; border-radius:999px;
+            background:var(--pick); color:var(--pick-ink); text-decoration:none; font-size:14px; font-weight:700; line-height:20px;
+            box-shadow:0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1); transition:opacity .12s, transform .08s; }
+.home-cta:hover { opacity:.9; }
+.home-cta:active { transform:scale(.97); }
+.home-cta:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+.levels { display:flex; flex-direction:column; gap:12px; }
+.levels .dc-head { flex-wrap:nowrap; }
+.upcoming { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; padding:12px 16px; border-radius:16px;
+            background:var(--light-gray); border:1px solid var(--line); }
+.up-label { display:flex; align-items:center; gap:8px; white-space:nowrap; font-size:13px; line-height:18px; color:var(--muted); }
+.up-label svg { flex:none; }
+.up-pills { display:flex; gap:4px; }
+.up-pill { padding:3px 8px; border-radius:999px; background:var(--card); border:1px solid var(--line);
+           font-size:12px; font-weight:700; line-height:16px; letter-spacing:.08em; color:var(--muted); }
+.modules-soon { display:flex; flex-direction:column; border-radius:16px; background:var(--light-gray); border:1px solid var(--line); overflow:hidden; }
+.ms-row { display:flex; align-items:center; gap:12px; padding:12px 16px; }
+.ms-row + .ms-row { border-top:1px solid var(--line); }
+.ms-row .dc-level { width:40px; height:40px; border-radius:12px; background:var(--tile-off); box-shadow:var(--tile-off-glow), inset 0 2px 2px rgba(255,255,255,.6); }
+.ms-row .dc-level-glyph { font-size:20px; }
+.ms-row .dc-level-small { font-size:14px; }
+.ms-body { flex:1; min-width:0; }
+.ms-head { display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; }   /* AI tag drops under the title when space runs out */
+.ms-title { margin:0; font-size:15px; line-height:21px; font-weight:700; color:var(--ink); }
+.ms-desc { margin:0; font-size:13px; line-height:18px; color:var(--muted); }
+.ms-row > .tag-soon { flex:none; }
+.credits-link { font-weight:700; letter-spacing:.08em; text-underline-offset:4px; }
 </style></head>
-<body class="deck-page"><main>
+<body class="deck-page main-page level-page"><main>
 <header class="deck-head"><div class="deck-title"><a class="nav-btn back-btn" href="../index.html" aria-label="Back to all levels"><span class="icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 10 10" fill="none"><path d="M8.5 5H1.5M4.5 1.5L1 5L4.5 8.5" stroke="#310A3E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><h1>N5 JLPT</h1></div></header>
-<div class="hero"><div class="hero-text"><p class="hero-title">Your first 79 kanji</p><p class="hero-sub">Everyday words, numbers, days and places.</p></div><img src="../img/brush.svg" alt="" width="132" height="132"></div>
-<nav class="decks" aria-label="N5 sections"><a class="deck-card" href="index.html" data-section="kanji"><span class="dc-level dc-level-glyph" lang="ja" aria-hidden="true">字</span><span class="dc-body"><span class="dc-head"><span class="dc-title">Kanji</span><span class="dc-tags"><span class="tag tag-learned">0 learned</span></span></span><span class="dc-meta">79 kanji</span></span><span class="icon " aria-hidden="true"><svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+<article class="home-hero"><div class="home-hero-art plain"><img src="../img/brush-ink.jpg" alt="Brush painting of a calligraphy brush and an ink stroke" width="1000" height="558"></div><div><h2 class="home-hero-title">Your first 79 kanji</h2><p class="home-hero-text">Everyday words, numbers, days, and places.</p></div><a class="home-cta" href="index.html">Start<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></article>
+<section class="levels" aria-labelledby="modules-h"><h2 id="modules-h">Study modules</h2>
+<nav class="decks" aria-label="N5 study modules"><a class="deck-card" href="index.html" data-section="kanji"><span class="dc-level dc-level-glyph" lang="ja" aria-hidden="true">字</span><span class="dc-body"><span class="dc-head"><span class="dc-title">Kanji</span><span class="tag tag-learned">0 learned</span></span><span class="dc-meta">79 kanji</span></span><span class="icon " aria-hidden="true"><svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="icon/chevron-right">
 <path id="Vector" d="M3.5 1.5L7 5L3.5 8.5" stroke-width="2" stroke-linecap="square" stroke="#261C76"/>
 </g>
-</svg></span></a><div class="deck-card soon" aria-disabled="true"><span class="dc-level dc-level-glyph" lang="ja" aria-hidden="true">は</span><span class="dc-body"><span class="dc-head"><span class="dc-title">Grammar</span></span><span class="dc-meta">Particles and sentence patterns</span></span><span class="tag tag-soon">Coming soon</span></div><div class="deck-card soon" aria-disabled="true"><span class="dc-level dc-level-small" lang="ja" aria-hidden="true">人間</span><span class="dc-body"><span class="dc-head"><span class="dc-title">Vocabulary</span></span><span class="dc-meta">Words by topic</span></span><span class="tag tag-soon">Coming soon</span></div><div class="deck-card soon" aria-disabled="true"><span class="dc-level dc-level-small" lang="ja" aria-hidden="true">^_^</span><span class="dc-body"><span class="dc-head"><span class="dc-title">Conversation</span><span class="ai-tag off"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0c.4 2.6 1.4 3.6 5 5-3.6 1.4-4.6 2.4-5 5-.4-2.6-1.4-3.6-5-5 3.6-1.4 4.6-2.4 5-5z" fill="currentColor"/></svg>AI</span></span><span class="dc-meta">Role-play with an AI partner</span></span><span class="tag tag-soon">Coming soon</span></div></nav>
+</svg></span></a></nav>
+<div class="modules-soon"><div class="ms-row" aria-disabled="true"><span class="dc-level dc-level-glyph" lang="ja" aria-hidden="true">は</span><div class="ms-body"><div class="ms-head"><p class="ms-title">Grammar</p></div><p class="ms-desc">Particles and sentence patterns</p></div><span class="tag tag-soon">Coming soon</span></div><div class="ms-row" aria-disabled="true"><span class="dc-level dc-level-small" lang="ja" aria-hidden="true">人間</span><div class="ms-body"><div class="ms-head"><p class="ms-title">Vocabulary</p></div><p class="ms-desc">Words by topic</p></div><span class="tag tag-soon">Coming soon</span></div><div class="ms-row" aria-disabled="true"><span class="dc-level dc-level-small" lang="ja" aria-hidden="true">^_^</span><div class="ms-body"><div class="ms-head"><p class="ms-title">Conversation</p><span class="ai-tag off"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0c.4 2.6 1.4 3.6 5 5-3.6 1.4-4.6 2.4-5 5-.4-2.6-1.4-3.6-5-5 3.6-1.4 4.6-2.4 5-5z" fill="currentColor"/></svg>AI</span></div><p class="ms-desc">Role-play with an AI partner</p></div><span class="tag tag-soon">Coming soon</span></div></div></section>
 </main><script type="application/json" id="level-data">{"level": "N5", "kanji": ["日", "一", "国", "人", "年", "大", "十", "二", "本", "中", "長", "出", "三", "時", "行", "見", "月", "後", "前", "生", "五", "間", "上", "東", "四", "今", "金", "九", "入", "学", "高", "円", "子", "外", "八", "六", "下", "来", "気", "小", "七", "山", "話", "女", "北", "午", "百", "書", "先", "名", "川", "千", "水", "半", "男", "西", "電", "校", "語", "土", "木", "聞", "食", "車", "何", "南", "万", "毎", "白", "天", "母", "火", "右", "読", "友", "左", "休", "父", "雨"]}</script><script>
 (() => {
   // Kanji card on a level page: how many kanji are learned, as on the deck page

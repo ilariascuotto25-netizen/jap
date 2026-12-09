@@ -319,11 +319,11 @@ a.deck-card:focus-visible { outline:2px solid var(--brand); outline-offset:2px; 
 .tag-learned { padding:3px 8px; font-size:12px; line-height:16px; letter-spacing:.08em;   /* Figma Tag · Learned: pale mint, mint border */
                background:#e8f6ec; color:#1d5631; box-shadow:inset 0 0 0 1px var(--learn-on); }
 @media (prefers-color-scheme: dark) { .tag-learned { background:#1d3526; color:#eaf7ee; } }
-.tag-soon { background:var(--tag); color:var(--tag-ink); }
+.tag-soon { padding:3px 8px; font-size:12px; line-height:16px; letter-spacing:.08em;   /* Figma Tag · Coming soon: white pill, border */
+            background:var(--card); color:var(--muted); box-shadow:inset 0 0 0 1px var(--line); }
 /* keeps "Coming soon" tags in line with the tags of decks that have a chevron */
 .dc-chev-space { flex:none; width:10px; }
 .deck-card.soon { opacity:.5; }
-.deck-card.soon > .tag-soon { flex:none; background:var(--light-gray); color:var(--muted); }   /* Coming soon, on the right */
 .dc-level-glyph { font-size:22px; }                     /* 字, は */
 .dc-level-small { font-size:16px; font-weight:700; }   /* 人間, ^_^ */
 /* Locked level: grey circle with a lock where the chevron would be */
@@ -431,11 +431,10 @@ body.card-page .card::after { z-index:-2; bottom:-22px; left:26px; right:26px; b
 .phrase-btn:hover, .phrase-btn:active { background:none; box-shadow:inset 0 0 0 1.5px var(--hover-line); }
 /* Info boxes and hints: white to pale lilac, lighter border, inner highlight */
 .ckey, .q-banner, .r-learn { background:var(--info-grad); box-shadow:inset 0 0 0 1px var(--info-line), 0 4px 12px -4px rgba(91,43,181,.08); }
-/* The kanji on a genkō-yōshi practice square, in today's font */
+/* The kanji on a plain practice square, in today's font: light border, no guides
+   (the stroke-order slide-up keeps the dashed genkō-yōshi guides and the stronger border) */
 .card > header .kanji { flex:none; width:104px; height:104px; display:flex; align-items:center; justify-content:center; font-size:76px; line-height:1;
-  border-radius:10px; box-shadow:inset 0 0 0 1.5px var(--hover-line);
-  background:repeating-linear-gradient(to bottom, var(--guide) 0 3px, transparent 3px 7px) center / 1px 100% no-repeat,
-             repeating-linear-gradient(to right, var(--guide) 0 3px, transparent 3px 7px) center / 100% 1px no-repeat, var(--card); }
+  border-radius:10px; box-shadow:inset 0 0 0 1.5px var(--line); background:var(--card); }
 /* Section icons in the Radicals / Vocabulary / Phrases headers */
 .sec-icon { flex:none; display:inline-flex; width:18px; height:18px; }
 details.ph .sec-icon { width:16px; height:16px; }
@@ -521,10 +520,13 @@ body.main-page main { min-height:100%; display:flex; flex-direction:column; }
 body.main-page main { justify-content:flex-start; padding-top:24px; padding-bottom:24px; }
 .main-top { display:flex; flex-direction:column; gap:4px; }
 .main-top .deck-head { margin-bottom:0; }
+.level-page .deck-head { margin-bottom:0; }
 /* the title shrinks with the screen instead of breaking (≈5.7em wide; leaves room for Sync) */
 .deck-head.main-head h1.logo { font-size:clamp(26px, calc((100vw - 140px) / 5.8), 44px); line-height:1.1; white-space:nowrap; }
 @media (max-width:359px) { .main-head { gap:8px; } .sync-btn { padding:0 10px; }
-  .levels .dc-head { flex-direction:column; align-items:flex-start; gap:4px; } }   /* N5 JLPT above its learned tag */
+  .levels .dc-head { flex-direction:column; align-items:flex-start; gap:4px; }   /* N5 JLPT above its learned tag */
+  .ms-row { flex-wrap:wrap; }                                                      /* Coming soon under the text */
+  .ms-row > .tag-soon { order:3; margin-left:52px; } .ms-row .ms-body { flex:1 1 calc(100% - 52px); } }
 .main-sub { margin:0; font-size:14px; line-height:21px; color:var(--muted); }
 .sync-btn { flex:none; display:inline-flex; align-items:center; gap:4px; height:36px; padding:0 12px; border-radius:999px;
             border:1px solid var(--line); background:var(--card); color:var(--brand); box-shadow:0 1px 2px rgba(0,0,0,.05);
@@ -536,8 +538,11 @@ body.main-page main { justify-content:flex-start; padding-top:24px; padding-bott
 .home-hero-art { aspect-ratio:311 / 160; border-radius:16px; overflow:hidden; }   /* same crop at every width */
 .home-hero-art img { display:block; width:100%; height:100%; object-fit:cover; object-position:bottom;
                      transform:scale(1.25); transform-origin:bottom; }
+.home-hero-art.plain { aspect-ratio:326 / 176; }   /* N5 page brush: whole picture, no zoom */
+.home-hero-art.plain img { transform:none; object-position:center; filter:brightness(1.05) contrast(1.05); mix-blend-mode:multiply; }
 @media (prefers-color-scheme: dark) {   /* the brush art is drawn on white: turn it into light ink on the dark card */
-  .home-hero-art img { filter:invert(1) hue-rotate(180deg) brightness(.92); mix-blend-mode:screen; } }
+  .home-hero-art img, .home-hero-art.plain img { filter:invert(1) hue-rotate(180deg) brightness(.92); mix-blend-mode:screen; }
+  .home-hero-art.plain img { filter:invert(1) hue-rotate(180deg) contrast(1.25) brightness(.9); } }   /* its paper is off-white */
 .home-hero-title { margin:0; text-transform:none; letter-spacing:0; font-size:18px; line-height:25px; font-weight:700; color:var(--ink); }
 .home-hero-text { margin:4px 0 0; font-size:14px; line-height:21px; color:var(--muted); }
 .home-cta { display:flex; align-items:center; justify-content:center; gap:8px; height:44px; padding:0 24px; border-radius:999px;
@@ -555,14 +560,23 @@ body.main-page main { justify-content:flex-start; padding-top:24px; padding-bott
 .up-pills { display:flex; gap:4px; }
 .up-pill { padding:3px 8px; border-radius:999px; background:var(--card); border:1px solid var(--line);
            font-size:12px; font-weight:700; line-height:16px; letter-spacing:.08em; color:var(--muted); }
+.modules-soon { display:flex; flex-direction:column; border-radius:16px; background:var(--light-gray); border:1px solid var(--line); overflow:hidden; }
+.ms-row { display:flex; align-items:center; gap:12px; padding:12px 16px; }
+.ms-row + .ms-row { border-top:1px solid var(--line); }
+.ms-row .dc-level { width:40px; height:40px; border-radius:12px; background:var(--tile-off); box-shadow:var(--tile-off-glow), inset 0 2px 2px rgba(255,255,255,.6); }
+.ms-row .dc-level-glyph { font-size:20px; }
+.ms-row .dc-level-small { font-size:14px; }
+.ms-body { flex:1; min-width:0; }
+.ms-head { display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; }   /* AI tag drops under the title when space runs out */
+.ms-title { margin:0; font-size:15px; line-height:21px; font-weight:700; color:var(--ink); }
+.ms-desc { margin:0; font-size:13px; line-height:18px; color:var(--muted); }
+.ms-row > .tag-soon { flex:none; }
 .credits-link { font-weight:700; letter-spacing:.08em; text-underline-offset:4px; }
 </style></head>
 <body class="deck-page main-page"><main>
 <header class="main-top"><div class="deck-head main-head"><h1 class="logo">Manabi <span class="logo-ja" lang="ja">学び</span></h1><button type="button" class="sync-btn" id="transfer-btn" aria-haspopup="dialog" aria-label="Sync progress between devices"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg><span>Sync</span></button></div>
 <p class="main-sub">Japanese, one step at a time.</p></header>
-<article class="home-hero"><div class="home-hero-art"><img src="img/fuji-brush.jpg" alt="Brush painting of Mount Fuji at dawn" width="1000" height="558"></div>
-<div><h2 class="home-hero-title">Start with N5</h2><p class="home-hero-text">Begin your Japanese journey with 79 essential kanji, vocabulary, and native audio.</p></div>
-<a class="home-cta" href="N5/index.html">Open N5 deck<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></article>
+<article class="home-hero"><div class="home-hero-art"><img src="img/fuji-brush.jpg" alt="Brush painting of Mount Fuji at dawn" width="1000" height="558"></div><div><h2 class="home-hero-title">Start with N5</h2><p class="home-hero-text">Begin your Japanese journey with 79 essential kanji, vocabulary, and native audio.</p></div><a class="home-cta" href="N5/index.html">Open N5 deck<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></article>
 <section class="levels" aria-labelledby="levels-h"><h2 id="levels-h">Levels</h2>
 <nav class="decks" aria-label="JLPT levels"><a class="deck-card" href="N5/level.html" data-level="N5"><span class="dc-level">N5</span><span class="dc-body"><span class="dc-head"><span class="dc-title">N5 JLPT</span><span class="tag tag-learned learned-count">0 learned</span></span></span><span class="icon " aria-hidden="true"><svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="icon/chevron-right">

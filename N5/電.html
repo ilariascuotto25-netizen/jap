@@ -316,11 +316,11 @@ a.deck-card:focus-visible { outline:2px solid var(--brand); outline-offset:2px; 
 .tag-learned { padding:3px 8px; font-size:12px; line-height:16px; letter-spacing:.08em;   /* Figma Tag · Learned: pale mint, mint border */
                background:#e8f6ec; color:#1d5631; box-shadow:inset 0 0 0 1px var(--learn-on); }
 @media (prefers-color-scheme: dark) { .tag-learned { background:#1d3526; color:#eaf7ee; } }
-.tag-soon { background:var(--tag); color:var(--tag-ink); }
+.tag-soon { padding:3px 8px; font-size:12px; line-height:16px; letter-spacing:.08em;   /* Figma Tag · Coming soon: white pill, border */
+            background:var(--card); color:var(--muted); box-shadow:inset 0 0 0 1px var(--line); }
 /* keeps "Coming soon" tags in line with the tags of decks that have a chevron */
 .dc-chev-space { flex:none; width:10px; }
 .deck-card.soon { opacity:.5; }
-.deck-card.soon > .tag-soon { flex:none; background:var(--light-gray); color:var(--muted); }   /* Coming soon, on the right */
 .dc-level-glyph { font-size:22px; }                     /* 字, は */
 .dc-level-small { font-size:16px; font-weight:700; }   /* 人間, ^_^ */
 /* Locked level: grey circle with a lock where the chevron would be */
@@ -428,11 +428,10 @@ body.card-page .card::after { z-index:-2; bottom:-22px; left:26px; right:26px; b
 .phrase-btn:hover, .phrase-btn:active { background:none; box-shadow:inset 0 0 0 1.5px var(--hover-line); }
 /* Info boxes and hints: white to pale lilac, lighter border, inner highlight */
 .ckey, .q-banner, .r-learn { background:var(--info-grad); box-shadow:inset 0 0 0 1px var(--info-line), 0 4px 12px -4px rgba(91,43,181,.08); }
-/* The kanji on a genkō-yōshi practice square, in today's font */
+/* The kanji on a plain practice square, in today's font: light border, no guides
+   (the stroke-order slide-up keeps the dashed genkō-yōshi guides and the stronger border) */
 .card > header .kanji { flex:none; width:104px; height:104px; display:flex; align-items:center; justify-content:center; font-size:76px; line-height:1;
-  border-radius:10px; box-shadow:inset 0 0 0 1.5px var(--hover-line);
-  background:repeating-linear-gradient(to bottom, var(--guide) 0 3px, transparent 3px 7px) center / 1px 100% no-repeat,
-             repeating-linear-gradient(to right, var(--guide) 0 3px, transparent 3px 7px) center / 100% 1px no-repeat, var(--card); }
+  border-radius:10px; box-shadow:inset 0 0 0 1.5px var(--line); background:var(--card); }
 /* Section icons in the Radicals / Vocabulary / Phrases headers */
 .sec-icon { flex:none; display:inline-flex; width:18px; height:18px; }
 details.ph .sec-icon { width:16px; height:16px; }
