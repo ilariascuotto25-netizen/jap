@@ -427,11 +427,19 @@ body.deck-page main { height:auto; display:block; padding:16px 16px calc(24px + 
 .ad-btns .q-btn { flex:1; width:auto; padding:0 12px; }
 .q-btn:focus-visible, .type-opt:has(input:focus-visible) { outline:2px solid var(--brand); outline-offset:2px; }
 
-/* Card: lifted (two-layer shadow + top highlight), with the next cards peeking out underneath */
+/* Card: lifted (two-layer shadow + top highlight), with the next cards peeking out underneath. The
+   peeking cards belong to the holder (.card-stack), not the card: they stay behind it while it's swiped
+   (a moved card would otherwise draw them on top of itself) and stay put as it slides away. */
+body.card-page .card-stack { position:relative; isolation:isolate; }
 body.card-page .card { position:relative; box-shadow:0 1px 2px rgba(49,10,62,.07), 0 18px 36px -10px rgba(26,20,77,.16), inset 0 1px 0 rgba(255,255,255,.9); }
-body.card-page .card::before, body.card-page .card::after { content:""; position:absolute; z-index:-1; bottom:-11px; height:28px; left:13px; right:13px;
-  border-radius:0 0 20px 20px; background:var(--stack-1); border:1px solid var(--stack-line); border-top:0; box-shadow:0 6px 14px rgba(26,20,77,.07); }
-body.card-page .card::after { z-index:-2; bottom:-22px; left:26px; right:26px; background:var(--stack-2); }
+body.card-page .card-stack::before, body.card-page .card-stack::after { content:""; position:absolute; z-index:-1; top:11px; bottom:-11px; left:13px; right:13px;
+  border-radius:20px; background:var(--stack-1); border:1px solid var(--stack-line); box-shadow:0 6px 14px rgba(26,20,77,.07); }
+/* while swiping, the card underneath shows the kanji coming next (or before), faintly, on the side the card uncovers */
+body.card-page .card-stack::before { content:attr(data-peek); box-sizing:border-box; padding:29px 0 0 23px; font-size:72px; line-height:1;
+  font-weight:500; color:transparent; transition:color .18s ease-out; }
+body.card-page .card-stack[data-peek]::before { color:var(--guide); }
+body.card-page .card-stack[data-side="next"]::before { text-align:right; padding:29px 23px 0 0; }   /* on the side being uncovered */
+body.card-page .card-stack::after { z-index:-2; top:22px; bottom:-22px; left:26px; right:26px; background:var(--stack-2); }
 /* Glass bottom bars */
 .deck-nav { background:var(--glass); -webkit-backdrop-filter:blur(14px) saturate(1.8); backdrop-filter:blur(14px) saturate(1.8);
             border-top-color:var(--glass-edge); box-shadow:0 -10px 30px rgba(26,20,77,.14), inset 0 1px 0 var(--glass-edge); }

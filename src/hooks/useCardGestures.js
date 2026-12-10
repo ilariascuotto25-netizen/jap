@@ -18,10 +18,13 @@ export default function useCardGestures({ card, prev, next, level, navigate, lea
 
   useEffect(() => {
     const el = card.current; if (!el) return;
-    const go = target => { if (!target) return; turn(target === next ? "next" : "prev"); navigate(`/${level}/${target}.html`); };
+    const go = (target, how) => { if (!target) return; turn(how || (target === next ? "next" : "prev")); navigate(`/${level}/${target}.html`); };
     // the page turn, read once
     let came = null; try { came = sessionStorage.getItem("turn"); sessionStorage.removeItem("turn"); } catch {}
-    if (came && !reducedMotion() && el.animate) { const s = came === "next" ? 1 : -1;
+    if (came === "swipe" && !reducedMotion() && el.animate) {   // it was already showing underneath: it rises into place
+      el.animate([{ transform: "translateY(11px) scale(.965)", opacity: .5 }, { transform: "none", opacity: 1 }],
+                 { duration: 240, easing: "cubic-bezier(.2,.9,.3,1)" });
+    } else if (came && !reducedMotion() && el.animate) { const s = came === "next" ? 1 : -1;
       const from = Math.min(innerWidth * 0.3, 140) * s;
       el.animate([{ transform: `translateX(${from}px) rotate(${2.5 * s}deg)`, opacity: 0 }, { transform: "none", opacity: 1 }],
                  { duration: 300, easing: "cubic-bezier(.2,.9,.3,1)" }); }
@@ -43,7 +46,11 @@ export default function useCardGestures({ card, prev, next, level, navigate, lea
     let x0 = 0, y0 = 0, dx = 0, mode = null, timer = 0;
     const sp = tracker();
     const place = x => { el.style.transform = `translateX(${x}px) rotate(${x / 60}deg)`; };   // a slight tilt, like a held card
-    const reset = () => { el.style.transition = "transform .35s cubic-bezier(.2,1.25,.35,1)"; el.style.transform = ""; mode = null; };
+    // the card underneath shows the kanji you're swiping towards (see .card-stack in the CSS)
+    const stack = el.parentElement;
+    const peek = (k, side) => { if (!stack) return;
+      if (k) { stack.dataset.peek = k; stack.dataset.side = side; } else { delete stack.dataset.peek; delete stack.dataset.side; } };
+    const reset = () => { el.style.transition = "transform .35s cubic-bezier(.2,1.25,.35,1)"; el.style.transform = ""; mode = null; peek(null); };
     const start = e => {
       if (e.touches.length !== 1) { mode = "y"; return; }
       x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; mode = null; el.style.transition = "none";
@@ -55,7 +62,7 @@ export default function useCardGestures({ card, prev, next, level, navigate, lea
       sp.add(e.touches[0].clientX, e.timeStamp);
       if (!mode) { if (Math.abs(mx) < 10 && Math.abs(my) < 10) return; mode = Math.abs(mx) > Math.abs(my) ? "x" : "y"; if (mode === "y") return; }
       dx = (mx < 0 ? next : prev) ? mx : mx / 4;   // no card that way: it resists
-      place(dx);
+      place(dx); peek(mx < 0 ? next : prev, mx < 0 ? "next" : "prev");
     };
     const end = () => {
       if (mode !== "x") { mode = null; return; }
@@ -65,7 +72,7 @@ export default function useCardGestures({ card, prev, next, level, navigate, lea
       // it leaves at the finger's speed (at least a brisk one), keeping its momentum
       const out = (innerWidth + 60) * Math.sign(dx), ms = Math.round(Math.min(260, Math.max(140, Math.abs(out - dx) / Math.max(Math.abs(v), 1.6))));
       el.style.transition = `transform ${ms}ms cubic-bezier(.25,.6,.4,1)`; place(out);
-      hide(); buzz(8); timer = setTimeout(() => go(target), ms - 20);
+      hide(); buzz(8); timer = setTimeout(() => go(target, "swipe"), ms - 20);
     };
     el.addEventListener("touchstart", start, { passive: true });
     el.addEventListener("touchmove", move, { passive: true });

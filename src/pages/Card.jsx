@@ -65,32 +65,34 @@ function CardView({ level, c }) {
           <div className="position" role="img" aria-label={`Card ${c.position} of ${c.total}`}><span className="position-label" aria-hidden="true">{`${c.position} of ${c.total}`}</span>
             <div className="position-track" aria-hidden="true"><span className="position-dot" style={{ left: `calc((100% - 10px) * ${frac.toFixed(4)})` }}></span></div></div>
           {deck && <Link className="nav-btn close-btn" to={`/${level}/index.html`} aria-label={`Close card, back to ${deck} kanji`}><CloseIcon /></Link>}</div>}
-        <article className="card" ref={card}>
-          <header><div className="kanji" lang="ja">{k}{c.strokes.length > 0 && <StrokeButton onOpen={() => setStrokesOpen(true)} />}</div>
-            <div className="info"><span className={c.level === "unrated" ? "lv unrated" : "lv"}>{c.level}</span><div className="meaning">{c.meaning || <span className="none">no meaning in data</span>}</div>
-              <Readings readings={c.readings} /></div></header>
-          {c.story && <Story kanji={k} stories={c.story} />}
-          <div className="sections">
-            <Section title="Radicals" count={c.radicals.length} cls="radicals">
-              {c.radicals.length ? c.radicals.map((r, i) => (
-                <div className="radical" key={i}><span className="rg" lang="ja">{r.radical}</span><span className="rm">{r.meaning || <span className="none">no meaning in data</span>}</span></div>
-              )) : <p className="none">No radical data.</p>}
-            </Section>
-            <Section title="Vocabulary" count={<span className="count">{shown.length}</span>} cls="vocab">
-              {shown.length ? <>
-                {shown.map((v, i) => (
-                  <div className={"word" + (!allWords && i >= CAP ? " capped" : "")} data-level={v.level} key={v.id}><div className="word-main"><div className="word-head"><div className="wl">
-                    <button type="button" className="w word-ja" data-w={v.id} lang="ja" aria-haspopup="dialog" onClick={() => words.openWord(v.id)}>{v.w}</button>
-                    <span className="wr"><span lang="ja">{v.r}</span></span></div></div>
-                    <div className="word-en">{v.m}</div></div></div>
-                ))}
-                <button type="button" className="see-all" hidden={allWords || shown.length <= CAP} onClick={() => setAllWords(true)}>{`See all ${shown.length} words`}</button></>
-              : <div className="vempty" style={{ display: "flex" }}><img src="/img/notebook.jpg" alt="" width="120" height="120" />
-                  <p className="ve-title">{`No ${c.showLevel} words yet`}</p>
-                  <p className="ve-sub">{c.where ? `This kanji has words at ${c.where}.` : "No vocabulary for this kanji."}</p></div>}
-            </Section>
-          </div>
-        </article>
+        <div className="card-stack">
+          <article className="card" ref={card}>
+            <header><div className="kanji" lang="ja">{k}{c.strokes.length > 0 && <StrokeButton onOpen={() => setStrokesOpen(true)} />}</div>
+              <div className="info"><span className={c.level === "unrated" ? "lv unrated" : "lv"}>{c.level}</span><div className="meaning">{c.meaning || <span className="none">no meaning in data</span>}</div>
+                <Readings readings={c.readings} /></div></header>
+            {c.story && <Story kanji={k} stories={c.story} />}
+            <div className="sections">
+              <Section title="Radicals" count={c.radicals.length} cls="radicals">
+                {c.radicals.length ? c.radicals.map((r, i) => (
+                  <div className="radical" key={i}><span className="rg" lang="ja">{r.radical}</span><span className="rm">{r.meaning || <span className="none">no meaning in data</span>}</span></div>
+                )) : <p className="none">No radical data.</p>}
+              </Section>
+              <Section title="Vocabulary" count={<span className="count">{shown.length}</span>} cls="vocab">
+                {shown.length ? <>
+                  {shown.map((v, i) => (
+                    <div className={"word" + (!allWords && i >= CAP ? " capped" : "")} data-level={v.level} key={v.id}><div className="word-main"><div className="word-head"><div className="wl">
+                      <button type="button" className="w word-ja" data-w={v.id} lang="ja" aria-haspopup="dialog" onClick={() => words.openWord(v.id)}>{v.w}</button>
+                      <span className="wr"><span lang="ja">{v.r}</span></span></div></div>
+                      <div className="word-en">{v.m}</div></div></div>
+                  ))}
+                  <button type="button" className="see-all" hidden={allWords || shown.length <= CAP} onClick={() => setAllWords(true)}>{`See all ${shown.length} words`}</button></>
+                : <div className="vempty" style={{ display: "flex" }}><img src="/img/notebook.jpg" alt="" width="120" height="120" />
+                    <p className="ve-title">{`No ${c.showLevel} words yet`}</p>
+                    <p className="ve-sub">{c.where ? `This kanji has words at ${c.where}.` : "No vocabulary for this kanji."}</p></div>}
+              </Section>
+            </div>
+          </article>
+        </div>
         <nav className="deck-nav" aria-label="Cards"><div className="deck-nav-in">
           <NavButton level={level} target={c.prev} cls="nav-back" label="Back" onGo={() => hint.turn("prev")} />
           <LearnButton kanji={k} ref={learn} />
