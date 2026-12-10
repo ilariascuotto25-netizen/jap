@@ -1,4 +1,5 @@
 import { Section, RadicalTile, WordCard } from "./Sections.jsx";
+import { figma } from "../../stories/figma.js";
 
 // Sample data from the real cards (学, 来, 二)
 const GAKU_RADICALS = [{ radical: "冖", meaning: "wa-shaped crown" }, { radical: "子", meaning: "child, sign of the rat" }, { radical: "⺌/⺍", meaning: "little, small" }];
@@ -28,10 +29,10 @@ export default {
   parameters: { docs: { description: { component: "Radicals and Vocabulary on the kanji card. Closed: a tinted row with the title, a count pill and a peek at what's inside. Open: a plain label over the content. Tap the row to see the open/close animation." } } },
 };
 
-export const RadicalsClosed = { render: () => <Radicals radicals={GAKU_RADICALS} /> };
-export const RadicalsOpen = { render: () => <Radicals radicals={GAKU_RADICALS} open /> };
-export const ManyRadicals = { name: "Radicals open, five (来)", render: () => <Radicals radicals={RAI_RADICALS} open /> };
-export const VocabularyClosed = { render: () => <Vocabulary words={NI_WORDS} /> };
-export const VocabularyOpen = { render: () => <Vocabulary words={NI_WORDS} open /> };
-export const VocabularyEmpty = { name: "Vocabulary open, no words at this level", render: () => <Vocabulary words={[]} open /> };
-export const BothClosed = { name: "Both closed, as a card opens", render: () => <><Radicals radicals={GAKU_RADICALS} /><Vocabulary words={NI_WORDS} /></> };
+export const RadicalsClosed = { parameters: figma("190:628"), render: () => <Radicals radicals={GAKU_RADICALS} /> };
+export const RadicalsOpen = { parameters: figma("190:685"), render: () => <Radicals radicals={GAKU_RADICALS} open /> };
+export const ManyRadicals = { parameters: figma("454:1949"), name: "Radicals open, five (来)", render: () => <Radicals radicals={RAI_RADICALS} open /> };
+export const VocabularyClosed = { parameters: figma("190:628"), render: () => <Vocabulary words={NI_WORDS} /> };
+export const VocabularyOpen = { parameters: figma("190:685"), render: () => <Vocabulary words={NI_WORDS} open /> };
+export const VocabularyEmpty = { parameters: figma("376:1971"), name: "Vocabulary open, no words at this level", render: () => <Vocabulary words={[]} open /> };
+export const BothClosed = { parameters: figma("190:628"), name: "Both closed, as a card opens", render: () => <><Radicals radicals={GAKU_RADICALS} /><Vocabulary words={NI_WORDS} /></> };

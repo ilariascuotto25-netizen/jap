@@ -1,6 +1,7 @@
 import { waitFor, userEvent } from "storybook/test";
 import Quiz from "./Quiz.jsx";
 import D from "../data/N5/quiz.json";
+import { figma } from "../stories/figma.js";
 
 // The whole quiz page with the real N5 data. Each story starts on Setup and taps its way to its state
 // (questions are shuffled, so the play function looks up the right answer for whatever kanji comes up).
@@ -18,30 +19,30 @@ const quiet = { "quiz:sound": "0" };
 const settings = s => ({ ...quiet, "quiz:N5": JSON.stringify({ source: "all", length: 10, type: "meaning", ...s }) });
 
 export default {
-  title: "Quiz/Quiz page",
+  title: "Pages/Quiz",
   component: Quiz,
   args: { level: "N5" },
   parameters: { frame: "page", storage: settings({}), docs: { description: { component: "The N5 quiz: Setup, Meaning and Reading questions, Matching boards, the second try and the results. Sounds are off in these stories." } } },
 };
 
-export const Setup = {};
-export const SetupReading = { name: "Setup, Reading picked", parameters: { storage: settings({ type: "reading" }) } };
-export const SetupPicked = { name: "Setup, own selection", parameters: { storage: settings({ source: "custom", custom: ["一", "二", "三", "学", "来"], length: "all" }) } };
-export const Picker = { name: "Choose kanji", play: async () => { await ready(); await userEvent.click($("#choose-row")); } };
+export const Setup = { parameters: figma("190:1179"),};
+export const SetupReading = { name: "Setup, Reading picked", parameters: { ...figma("190:4352"), storage: settings({ type: "reading" }) } };
+export const SetupPicked = { name: "Setup, own selection", parameters: { ...figma("190:1362"), storage: settings({ source: "custom", custom: ["一", "二", "三", "学", "来"], length: "all" }) } };
+export const Picker = { parameters: figma("190:1242"), name: "Choose kanji", play: async () => { await ready(); await userEvent.click($("#choose-row")); } };
 
-export const Question = { name: "Meaning question", play: startQuiz };
-export const Correct = { name: "Answered right", play: async () => { await startQuiz(); await reply(true); } };
-export const Wrong = { name: "Answered wrong, with Why?", play: async () => { await startQuiz(); await reply(false); } };
-export const ReadingQuestion = { name: "Reading question", parameters: { storage: settings({ type: "reading" }) }, play: startQuiz };
-export const SecondTry = {
+export const Question = { parameters: figma("190:4176"), name: "Meaning question", play: startQuiz };
+export const Correct = { parameters: figma("190:4200"), name: "Answered right", play: async () => { await startQuiz(); await reply(true); } };
+export const Wrong = { parameters: figma("190:4234"), name: "Answered wrong, with Why?", play: async () => { await startQuiz(); await reply(false); } };
+export const ReadingQuestion = { name: "Reading question", parameters: { ...figma("190:4413"), storage: settings({ type: "reading" }) }, play: startQuiz };
+export const SecondTry = { parameters: figma("190:4271"),
   name: "Second try",
   play: async () => { await startQuiz(); await reply(false); await next(); for (let i = 1; i < 10; i++) { await reply(true); await next(); } },
 };
-export const ResultsPerfect = {
+export const ResultsPerfect = { parameters: figma("190:5040"),
   name: "Results, perfect score",
   play: async () => { await startQuiz(); for (let i = 0; i < 10; i++) { await reply(true); await next(); } },
 };
-export const ResultsMissed = {
+export const ResultsMissed = { parameters: figma("190:4918"),
   name: "Results, some missed",
   play: async () => {
     await startQuiz();
@@ -49,5 +50,5 @@ export const ResultsMissed = {
     await reply(true); await next(); await reply(false); await next();   // second try: one right, one wrong again
   },
 };
-export const Leave = { name: "Leave the quiz?", play: async () => { await startQuiz(); await userEvent.click($("#q-close")); } };
-export const MatchingBoard = { name: "Matching board", parameters: { storage: settings({ type: "matching" }) }, play: startQuiz };
+export const Leave = { parameters: figma("190:1428"), name: "Leave the quiz?", play: async () => { await startQuiz(); await userEvent.click($("#q-close")); } };
+export const MatchingBoard = { name: "Matching board", parameters: { ...figma("190:4640"), storage: settings({ type: "matching" }) }, play: startQuiz };

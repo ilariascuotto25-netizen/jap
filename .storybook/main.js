@@ -7,7 +7,9 @@ export default defineMain({
   ],
   "addons": [
     "@storybook/addon-docs",
-    "@storybook/addon-mcp"
+    "@storybook/addon-mcp",
+    "@storybook/addon-a11y",
+    "@storybook/addon-designs"
   ],
   // the app's public folder: images (/img/notebook.jpg), icons and audio
   "staticDirs": ["../public"],

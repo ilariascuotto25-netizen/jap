@@ -17,6 +17,8 @@
     "react-router": "^8.5.4"
   },
   "devDependencies": {
+    "@storybook/addon-a11y": "^11.0.4",
+    "@storybook/addon-designs": "^13.0.0",
     "@storybook/addon-docs": "^11.0.4",
     "@storybook/addon-mcp": "^11.0.4",
     "@storybook/react-vite": "^11.0.4",

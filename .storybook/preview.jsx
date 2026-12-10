@@ -2,6 +2,7 @@ import { definePreview } from '@storybook/react-vite'
 import addonDocs from '@storybook/addon-docs';
 import { MemoryRouter } from "react-router";
 import Page from "../src/components/Page.jsx";
+import addonA11y from "@storybook/addon-a11y";
 
 // Every story renders the way the app does: inside <Page>, so it gets its page's own stylesheet and body class.
 //   parameters.sheet   which page stylesheet (card, deck, level, home, quiz); default card
@@ -25,10 +26,11 @@ const withApp = (Story, { parameters: p }) => {
 };
 
 export default definePreview({
-  addons: [addonDocs()],
+  addons: [addonDocs(), addonA11y()],
   decorators: [withApp],
   parameters: {
     layout: "fullscreen",
+    options: { storySort: { order: ["Welcome", "Foundations", ["Tokens", "Icons"], "Card", "Slide-ups", "Home", "Deck", "Quiz", "Pages", ["Home", "Level", "Deck", "Kanji card", "Quiz"]] } },
     backgrounds: { disable: true },
     controls: {
       matchers: {

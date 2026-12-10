@@ -1,0 +1,42 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Welcome" />
+
+<div style={{ maxWidth: 680 }}>
+
+# Manabi 学び — design system
+
+**Manabi** is a small app for learning the 79 kanji of the JLPT N5: each kanji gets a card with its meaning, readings,
+a memory story, its radicals, everyday words with native audio, stroke order, and quizzes. It works offline and can be
+installed on a phone's home screen.
+
+**[Open the app →](https://manabi-kanji.vercel.app)**
+
+This Storybook shows every piece of the app on its own, in each of its states, with the app's real stylesheets and real
+kanji data. Everything here is the code that ships: the same React components, not a copy.
+
+## How it's organised
+
+- **Foundations** — the tokens (colours, gradients, shadows, type) and the icons. Colour values are read live from the
+  app's CSS, so they can't drift from the code.
+- **Card** — the pieces of a kanji card: readings, memory story, the collapsible Radicals and Vocabulary sections, word
+  cards, radical tiles and the Learned button.
+- **Slide-ups** — the word, phrase and stroke-order sheets. They open as real modal sheets: close them with ×, Esc,
+  a tap outside, or by dragging them down.
+- **Home**, **Deck**, **Quiz** — the hero card, the Learned bar and the quiz celebrations.
+- **Pages** — whole screens. Page stories tap their way to a state (an answered question, the results, a Sync dialog),
+  so they show the real flow rather than a mock.
+
+## Reading a story
+
+- The **Controls** panel lets you change a component's inputs, for example the number of kanji learned on the Learned bar.
+- The **Accessibility** panel checks the story for contrast, labels and other issues.
+- The **Design** panel shows the matching frame from the Figma file, when there is one.
+- Progress (learned kanji, kept stories) is faked per story and nothing is saved.
+- Dark mode follows your computer's setting.
+
+## Process
+
+Every screen is designed in Figma first, then built in React. New components are added here before they're used in the app.
+
+</div>
