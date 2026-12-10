@@ -249,8 +249,7 @@ dialog.sheet::backdrop { background:rgba(26,20,77,.35); background:rgb(26 20 77 
 .ck-x:focus-visible { outline:2px solid var(--brand); outline-offset:1px; }
 details.ph .ckey { margin:10px 10px 0; }
 details.ph .ckey .ck-ul { display:none; } /* no underlines on the card */
-.sheet .ckey { margin:52px auto 0; } /* clears the × and ← buttons */
-.sheet .ckey:not([hidden]) ~ .sheet-word { margin-top:16px; }
+.sheet .ckey { margin:20px auto 0; flex-wrap:nowrap; gap:8px; font-size:12.5px; white-space:nowrap; } /* at the bottom of the slide-up, under ▶ and the hint; one line on phones */
 /* ▶ with, on its left, Phrases (secondary button, same 44px height); the pair is centred */
 .sheet-acts { display:flex; align-items:center; justify-content:center; gap:12px; }
 .sheet .sheet-ph { width:auto; height:44px; padding:0 20px 0 16px; font-size:15px; display:inline-flex; align-items:center; gap:8px; }

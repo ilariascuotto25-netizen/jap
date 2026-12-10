@@ -58,13 +58,13 @@ export function WordSheets({ s }) {
           <button type="button" className="nav-btn back-btn sheet-back" id="sheet-back" aria-label={cur && cur.parent != null ? "Back to the phrase" : cur ? "Back to the phrases" : "Back to the phrase"} hidden={backHidden} onClick={back}><BackIcon /></button>
           <button type="button" className="nav-btn close-btn sheet-close" id="sheet-close" aria-label="Close" onClick={() => setSheet(null)}><CloseIcon /></button>
           <p className="sheet-ctx" id="sheet-ctx" lang="ja" hidden={!cur || cur.parent == null}>{cur && cur.parent != null && <Context phrase={words[cur.parent]} id={cur.id} />}</p>
-          <ColourKey id="ckey-sheet" hidden={!w || !w.p || keyClosed} onClose={closeKey} />
           <p className="sheet-word" id="sheet-word" lang="ja">{w && <SheetWord w={w} id={cur.id} onWord={showWord} />}</p><p className="sheet-meaning" id="sheet-meaning">{w ? w.m : ""}</p>
           <div className="sheet-acts">
             <button type="button" className="q-btn secondary sheet-ph" id="sheet-phrases" aria-haspopup="dialog" hidden={!w || !w.ph} onClick={() => setListOpen(true)}>{PHRASES_ICON}Phrases</button>
             <button type="button" className={"play" + (w && w.a ? " has-audio" : "")} id="sheet-play" data-say={w ? w.r : ""} aria-label={!w ? "Play pronunciation" : w.p ? "Play phrase" : "Play " + w.w}
                     onClick={() => play(w.a, w.r)}><AudioPlay /></button></div>
           <p className="sheet-hint">Tap an underlined word to see it on its own.</p>
+          <ColourKey id="ckey-sheet" hidden={!w || !w.p || keyClosed} onClose={closeKey} />
         </div>
       </dialog>
       <dialog className="sheet ph-sheet" id="phrases-sheet" aria-labelledby="ph-sheet-title" ref={listRef} onClick={onListBackdrop}>
