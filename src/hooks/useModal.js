@@ -1,15 +1,17 @@
 import { useEffect, useRef } from "react";
+import { dragToClose, clear } from "../lib/sheetDrag.js";
 
-// A <dialog> shown as a modal while `open` is true. Closing it any way (×, Esc, a tap on the backdrop)
-// calls onClose, so the page's state always matches what's on screen.
+// A <dialog> shown as a modal while `open` is true. Closing it any way (×, Esc, a tap on the backdrop,
+// dragging a slide-up down) calls onClose, so the page's state always matches what's on screen.
 export default function useModal(open, onClose) {
   const ref = useRef(null), closeRef = useRef(onClose);
   closeRef.current = onClose;
   useEffect(() => {
     const d = ref.current; if (!d) return;
-    const h = () => closeRef.current && closeRef.current();
+    const h = () => { clear(d); closeRef.current && closeRef.current(); };
     d.addEventListener("close", h);
-    return () => d.removeEventListener("close", h);
+    const undrag = d.classList.contains("sheet") ? dragToClose(d) : null;   // slide-ups close by dragging down
+    return () => { d.removeEventListener("close", h); undrag && undrag(); };
   }, []);
   useEffect(() => {
     const d = ref.current; if (!d) return;

@@ -1,15 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { get, put, buzz, reducedMotion } from "../lib/storage.js";
+import { cardResource } from "../lib/data.js";
+import { tracker } from "../lib/sheetDrag.js";
 
-// Changing card without the buttons: swipe on phones (the card follows the finger; past 70px it slides
-// out and the next card opens), ← → on desktop, L toggles Learned. A new card turns in like a notebook
-// page from the side it came from. The card's position while dragging is written straight to its style
-// (every touchmove), the hint is state.
+// Changing card without the buttons: swipe on phones (the card follows the finger with a slight tilt; past
+// 70px, or with a quick flick, it slides out and the next card opens), ← → on desktop, L toggles Learned.
+// A new card turns in like a notebook page from the side it came from. The neighbouring cards load in
+// advance, so the next one is ready the moment the swipe ends. The card's position while dragging is
+// written straight to its style (every touchmove), the hint is state.
 export default function useCardGestures({ card, prev, next, level, navigate, learn, anyOpen }) {
   const [show, setShow] = useState(false);
   const openRef = useRef(anyOpen); openRef.current = anyOpen;
   const turn = dir => { try { sessionStorage.setItem("turn", dir); } catch {} };
   const hide = () => { setShow(false); put("swipehint:closed", "1"); };
+
+  useEffect(() => { if (prev) cardResource(level, prev); if (next) cardResource(level, next); }, [prev, next, level]);
 
   useEffect(() => {
     const el = card.current; if (!el) return;
@@ -17,8 +22,9 @@ export default function useCardGestures({ card, prev, next, level, navigate, lea
     // the page turn, read once
     let came = null; try { came = sessionStorage.getItem("turn"); sessionStorage.removeItem("turn"); } catch {}
     if (came && !reducedMotion() && el.animate) { const s = came === "next" ? 1 : -1;
-      el.animate([{ transform: `translateX(${56 * s}px) rotate(${2 * s}deg)`, opacity: 0 }, { transform: "none", opacity: 1 }],
-                 { duration: 260, easing: "cubic-bezier(.2,.8,.3,1)" }); }
+      const from = Math.min(innerWidth * 0.3, 140) * s;
+      el.animate([{ transform: `translateX(${from}px) rotate(${2.5 * s}deg)`, opacity: 0 }, { transform: "none", opacity: 1 }],
+                 { duration: 300, easing: "cubic-bezier(.2,.9,.3,1)" }); }
 
     const onKey = e => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -35,24 +41,31 @@ export default function useCardGestures({ card, prev, next, level, navigate, lea
     const touch = matchMedia("(hover: none) and (pointer: coarse)").matches;
     if (touch && (prev || next) && !get("swipehint:closed")) setShow(true);
     let x0 = 0, y0 = 0, dx = 0, mode = null, timer = 0;
-    const reset = () => { el.style.transition = "transform .2s ease-out"; el.style.transform = ""; mode = null; };
+    const sp = tracker();
+    const place = x => { el.style.transform = `translateX(${x}px) rotate(${x / 60}deg)`; };   // a slight tilt, like a held card
+    const reset = () => { el.style.transition = "transform .35s cubic-bezier(.2,1.25,.35,1)"; el.style.transform = ""; mode = null; };
     const start = e => {
       if (e.touches.length !== 1) { mode = "y"; return; }
       x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; mode = null; el.style.transition = "none";
+      sp.reset(); sp.add(x0, e.timeStamp);
     };
     const move = e => {
       if (mode === "y") return;
       const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+      sp.add(e.touches[0].clientX, e.timeStamp);
       if (!mode) { if (Math.abs(mx) < 10 && Math.abs(my) < 10) return; mode = Math.abs(mx) > Math.abs(my) ? "x" : "y"; if (mode === "y") return; }
       dx = (mx < 0 ? next : prev) ? mx : mx / 4;   // no card that way: it resists
-      el.style.transform = `translateX(${dx}px)`;
+      place(dx);
     };
     const end = () => {
       if (mode !== "x") { mode = null; return; }
-      const target = dx < 0 ? next : prev;
-      if (!target || Math.abs(dx) < 70) return reset();
-      el.style.transition = "transform .18s ease-in"; el.style.transform = `translateX(${dx < 0 ? -110 : 110}vw)`;
-      hide(); buzz(8); timer = setTimeout(() => go(target), 160);
+      const target = dx < 0 ? next : prev, v = sp.speed();
+      const flick = Math.abs(v) > 0.45 && Math.sign(v) === Math.sign(dx) && Math.abs(dx) > 24;
+      if (!target || (!flick && Math.abs(dx) < 70)) return reset();
+      // it leaves at the finger's speed (at least a brisk one), keeping its momentum
+      const out = (innerWidth + 60) * Math.sign(dx), ms = Math.round(Math.min(260, Math.max(140, Math.abs(out - dx) / Math.max(Math.abs(v), 1.6))));
+      el.style.transition = `transform ${ms}ms cubic-bezier(.25,.6,.4,1)`; place(out);
+      hide(); buzz(8); timer = setTimeout(() => go(target), ms - 20);
     };
     el.addEventListener("touchstart", start, { passive: true });
     el.addEventListener("touchmove", move, { passive: true });
