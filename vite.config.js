@@ -12,8 +12,8 @@ export default defineConfig({
       strategies: "injectManifest",
       srcDir: "src",
       filename: "sw.js",
-      registerType: "prompt",          // a new version takes over once the app is closed, never mid-quiz
-      injectRegister: "script-defer",
+      registerType: "prompt",          // a new version never takes over mid-quiz (src/lib/updates.js decides)
+      injectRegister: false,           // registered in src/lib/updates.js
       injectManifest: {
         globPatterns: ["**/*.{js,css,html,svg,jpg,png,json}"],
         globIgnores: ["audio/**"],

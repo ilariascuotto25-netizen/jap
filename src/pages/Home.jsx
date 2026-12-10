@@ -19,14 +19,14 @@ const OUTLINE_LOCK = (
 export default function Home() {
   const [, refresh] = useReducer(n => n + 1, 0);   // after progress is brought in, recount
   const [syncButton, syncDialog] = useTransfer(index.decks, refresh);
-  const levels = Object.keys(index.decks), first = levels[0] || "N5", count = (index.decks[first] || []).length;
+  const levels = Object.keys(index.decks), first = levels[0] || "N5";
   return (
     <Page sheet="home" title="Manabi 学び · Learn Japanese kanji" bodyClass="deck-page main-page">
       <main>
         <header className="main-top"><div className="deck-head main-head"><h1 className="logo">Manabi <span className="logo-ja" lang="ja">学び</span></h1>{syncButton}</div>
           <p className="main-sub">Japanese, one step at a time.</p></header>
-        <HeroCard title={`Start with ${first}`} text={`Begin your Japanese journey with ${count} essential kanji, vocabulary, and native audio.`}
-                  img="/img/fuji-brush.jpg" alt="Brush painting of Mount Fuji at dawn" cta={`Open ${first} deck`} to={`/${first}/index.html`} />
+        <HeroCard title={`Start with ${first}`} text="Begin your Japanese journey with the basics."
+                  img="/img/fuji-brush.jpg" alt="Brush painting of Mount Fuji at dawn" cta={`Open ${first}`} to={`/${first}/level.html`} />
         <section className="levels" aria-labelledby="levels-h"><h2 id="levels-h">Levels</h2>
           <nav className="decks" aria-label="JLPT levels">
             {levels.map(level => (

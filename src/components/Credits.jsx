@@ -4,9 +4,7 @@ import { CloseIcon } from "./icons.jsx";
 import { credits } from "../lib/data.js";
 import { tracker, follow, settle } from "../lib/sheetDrag.js";
 
-const CHEVRON_UP = <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 10L8 5.5L12.5 10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-
-// A "Credits" tab peeks at the bottom of the home page. Tap it, or drag it up and the sheet follows the
+// A slim "Slide up to show credits" tab peeks at the bottom of the home page. Tap it, or drag it up and the sheet follows the
 // finger (past a third of the way, or a quick flick, it opens; otherwise it drops back). The open sheet
 // lists every data source and its licence, and closes by dragging it down like every slide-up.
 export default function Credits() {
@@ -51,10 +49,10 @@ export default function Credits() {
 
   return (
     <>
-      <button type="button" className="cr-tab" id="credits-link" ref={tab} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        <span className="sheet-handle" aria-hidden="true"></span><span className="cr-tab-label">{CHEVRON_UP}Credits</span></button>
+      <button type="button" className="cr-tab" id="credits-link" ref={tab} aria-haspopup="dialog" aria-label="Show credits" onClick={() => setOpen(true)}>
+        <span className="sheet-handle" aria-hidden="true"></span><span className="cr-tab-label">Slide up to show credits</span></button>
       <dialog className="sheet credits" id="credits-sheet" aria-labelledby="credits-title" ref={ref} onClick={onBackdrop}>
-        <div className="sheet-body">
+        <div className="sheet-body" tabIndex="-1" data-autofocus>{/* focus the sheet, not the × (like every slide-up) */}
           <span className="sheet-handle" aria-hidden="true"></span>
           <button type="button" className="nav-btn close-btn sheet-close" id="credits-close" aria-label="Close" onClick={() => setOpen(false)}><CloseIcon /></button>
           <h2 className="cr-title" id="credits-title">Credits</h2>

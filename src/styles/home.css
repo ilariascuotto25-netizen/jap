@@ -521,15 +521,15 @@ details.ph > summary { height:40px; }
 .t-done-icon .learn-bg { fill:var(--learn-on); }
 .q-btn.copied { color:var(--learn-ink); }
 
-/* Main page: a "Credits" tab peeks at the bottom; tap or drag it up to open the list in a slide-up */
+/* Main page: a slim "Slide up to show credits" tab peeks at the bottom; tap or drag it up to open the list in a slide-up */
 body.main-page main { min-height:100%; display:flex; flex-direction:column; }
 .cr-tab { position:fixed; left:0; right:0; bottom:0; z-index:5; max-width:592px; margin:0 auto; display:flex; flex-direction:column;
-          align-items:center; gap:6px; padding:10px 16px calc(12px + env(safe-area-inset-bottom)); border:1px solid var(--line); border-bottom:0;
-          border-radius:24px 24px 0 0; background:var(--card); box-shadow:0 -4px 16px rgba(26,20,77,.10); font:inherit; color:var(--ink); cursor:pointer; }
-.cr-tab .sheet-handle { width:36px; }
-.cr-tab-label { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; letter-spacing:.08em; line-height:18px; }
+          align-items:center; gap:8px; padding:8px 16px max(10px, calc(6px + env(safe-area-inset-bottom))); border:0; border-radius:20px 20px 0 0;
+          background:var(--card); box-shadow:0 -2px 10px rgba(26,20,77,.06); font:inherit; color:var(--muted); cursor:pointer; }
+.cr-tab .sheet-handle { width:32px; }
+.cr-tab-label { font-size:12px; line-height:14px; }
 .cr-tab:focus-visible { outline:2px solid var(--brand); outline-offset:-4px; }
-body.main-page main:has(.cr-tab) { padding-bottom:calc(88px + env(safe-area-inset-bottom)); }   /* the last row clears the tab */
+body.main-page main:has(.cr-tab) { padding-bottom:calc(64px + env(safe-area-inset-bottom)); }   /* the last row clears the tab */
 .credits .sheet-body { text-align:left; display:flex; flex-direction:column; max-height:85vh; }
 .credits h2.cr-title { margin:12px 0 16px; font-size:20px; text-transform:none; letter-spacing:0; color:var(--ink); }
 .cr-list { overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:20px; padding-bottom:8px; }

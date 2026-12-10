@@ -25,7 +25,7 @@ export default function Level({ level }) {
     <Page sheet="level" title={`${level} JLPT · Manabi 学び`} bodyClass="deck-page main-page level-page">
       <main>
         <header className="deck-head"><div className="deck-title"><Link className="nav-btn back-btn" to="/index.html" aria-label="Back to all levels"><BackIcon /></Link><h1>{level} JLPT</h1></div></header>
-        <HeroCard title={`Your first ${n} kanji`} text="Everyday words, numbers, days, and places." img="/img/brush-ink.jpg"
+        <HeroCard title={`Your first ${n} kanji`} text="The building blocks of everyday Japanese." img="/img/brush-ink.jpg"
                   alt="Brush painting of a calligraphy brush and an ink stroke" cta="Start" to={`/${level}/index.html`} artCls="plain" />
         <section className="levels" aria-labelledby="modules-h"><h2 id="modules-h">Study modules</h2>
           <nav className="decks" aria-label={`${level} study modules`}>

@@ -6,8 +6,10 @@ import { ExpirationPlugin } from "workbox-expiration";
 import { CacheableResponsePlugin } from "workbox-cacheable-response";
 import { RangeRequestsPlugin, createPartialResponse } from "workbox-range-requests";
 
-// Everything the build makes (pages, kanji data, styles, images). A new version waits until the
-// app is closed everywhere, so an open quiz never switches version halfway.
+// Everything the build makes (pages, kanji data, styles, images). A new version waits until the app
+// is closed, or until the page asks for it (see src/lib/updates.js: only while nothing has been touched
+// yet), so an open quiz never switches version halfway.
+self.addEventListener("message", e => { if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting(); });
 cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
 
