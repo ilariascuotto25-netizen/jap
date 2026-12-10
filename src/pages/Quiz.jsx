@@ -1,10 +1,9 @@
 import { use, useEffect, useLayoutEffect, useMemo, useRef, useState, Suspense } from "react";
-import { Link } from "react-router";
 import Page from "../components/Page.jsx";
 import NotFound from "./NotFound.jsx";
 import useModal from "../hooks/useModal.js";
-import { CloseIcon, DoneCheck } from "../components/icons.jsx";
-import { Sparks, Confetti } from "../components/quiz/Celebrate.jsx";
+import { DoneCheck } from "../components/icons.jsx";
+import { Confetti } from "../components/quiz/Celebrate.jsx";
 import { Setup, Picker } from "../components/quiz/Setup.jsx";
 import Matching, { startMatching } from "../components/quiz/Matching.jsx";
 import { quizResource } from "../lib/data.js";
@@ -12,10 +11,10 @@ import { makeQuiz, shuffle } from "../lib/quiz.js";
 import { put, buzz, isLearned } from "../lib/storage.js";
 import { sound } from "../lib/sounds.js";
 import { playClip } from "../lib/audio.js";
-
-const CHECK = <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="12" fill="var(--correct-icon)" /><path d="M7.5 12.5l3 3 6-6.5" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-const CROSS = <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="12" fill="var(--wrong-icon)" /><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" /></svg>;
-const CHEVRON = <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+import { Button, DialogButtons } from "../components/ui/Button.jsx";
+import { RoundButton } from "../components/ui/RoundButton.jsx";
+import { Dialog } from "../components/ui/Dialog.jsx";
+import { AnswerOption, Feedback, QuizProgress, ScoreRing, MissedRow, MarkLearned } from "../components/quiz/QuizParts.jsx";
 
 // The current round's kanji, and (reading quiz) the word asked for the current one
 const items = Q => Q.round === "main" ? Q.main : Q.review;
@@ -125,10 +124,9 @@ function QuizView({ level, D }) {
                 use={() => { update({ custom: L.all.filter(k => picking.has(k)), source: "custom", length: "all" }); show("setup"); }} />
 
         <section className="view" id="view-question" aria-label="Question" hidden={view.name !== "question"} style={answered ? { paddingBottom: fbHeight + 16 + "px" } : undefined}>
-          <div className="top-row"><div className="progress" id="q-progress" role="progressbar" aria-valuemin="1" aria-valuemax={qItems ? qItems.length : 10} aria-valuenow={qItems ? Q.i + 1 : 1}>
-            <div className="progress-legend"><span id="q-count">{qItems ? (Q.round === "review" ? "Second try " : "Question ") + (Q.i + 1) + " of " + qItems.length : "Question 1 of 10"}</span></div>
-            <div className="progress-track"><div className="progress-fill" id="q-fill" style={{ width: fill + "%" }}></div></div></div>
-            <button type="button" className="nav-btn close-btn" id="q-close" aria-label="Leave the quiz" aria-haspopup="dialog" onClick={closeQuiz}><CloseIcon /></button></div>
+          <div className="top-row"><QuizProgress id="q-progress" role="progressbar" aria-valuemin="1" aria-valuemax={qItems ? qItems.length : 10} aria-valuenow={qItems ? Q.i + 1 : 1}
+              labelId="q-count" label={qItems ? (Q.round === "review" ? "Second try " : "Question ") + (Q.i + 1) + " of " + qItems.length : "Question 1 of 10"} fillId="q-fill" fill={fill} />
+            <RoundButton kind="close" id="q-close" aria-label="Leave the quiz" aria-haspopup="dialog" onClick={closeQuiz} /></div>
           <p className="q-banner" id="q-banner" hidden={!qItems || Q.round !== "review"}>{qItems && Q.round === "review" ? (qItems.length === 1 ? `Second try: the ${what(1)} you missed` : `Second try: the ${qItems.length} ${what(2)} you missed`) : ""}</p>
           <div className="q-card q-prompt-card"><p className="q-prompt" id="q-prompt" tabIndex="-1" data-focus>{reading ? "How do you read this word?" : "What does this kanji mean?"}</p>
             <div className="q-kanji" id="q-kanji" lang="ja" hidden={reading}>{!reading && qk ? qk : ""}</div>
@@ -136,64 +134,39 @@ function QuizView({ level, D }) {
               {qw && qw.g.map(([t], i) => <span key={i} className={i === qw.s ? "q-target" : undefined}>{t}</span>)}</div>
             <p className="q-hint" id="q-hint" hidden={!reading}>{qw ? qw.m : ""}</p></div>
           <div className="answers" id="answers">
-            {ak && ak.opts.map(m => {
-              const cls = !answered ? "" : m === ak.right ? "correct" : m === ak.picked ? "wrong" : "dim";
-              return (
-                <div className="answer-row" key={ak.n + "|" + m}>
-                  <button type="button" className={"answer" + (reading ? " kana" : "") + (cls ? " " + cls : "") + (cls === "correct" && ak.ok ? " pop" : "")} data-m={m} disabled={answered} onClick={() => answer(m)}>
-                    <span className="a-label" lang={reading ? "ja" : undefined}>{m}</span>
-                    <span className="a-icon" aria-hidden="true">{cls === "correct" ? CHECK : cls === "wrong" ? CROSS : null}{cls === "correct" && ak.ok && <Sparks />}</span></button></div>
-              );
-            })}
+            {ak && ak.opts.map(m => (
+              <AnswerOption key={ak.n + "|" + m} label={m} kana={reading} disabled={answered} onClick={() => answer(m)} celebrate={ak.ok}
+                            state={!answered ? "" : m === ak.right ? "correct" : m === ak.picked ? "wrong" : "dim"} />
+            ))}
           </div>
           <div className="spacer"></div>
-          <div className={"feedback deck-nav" + (answered ? (ak.ok ? " ok" : " no") : "")} id="feedback" aria-live="polite" hidden={!answered} ref={fb}>
-            <div className="deck-nav-in fb-in"><div className="fb-scroll"><div><p className="fb-title" id="fb-title">{answered ? (ak.ok ? "Correct!" : "Not this one") : ""}</p>
-              <p className="fb-body" id="fb-body" hidden={!answered || !ak.body}>{answered ? ak.body : ""}</p></div>
-              <div className="ai-box why" id="why" hidden={!answered || !ak.why}><div className="ai-head"><p className="ai-label">Why?</p></div><p className="ai-text why-text" id="why-text">{answered ? ak.why : ""}</p></div>
-            </div>
-            <button type="button" className="q-btn" id="next" ref={next} onClick={nextQuestion}>{answered && ak.last ? "See results" : "Next"}</button></div></div>
+          <Feedback hidden={!answered} ok={answered && ak.ok} ref={fb} nextRef={next} onNext={nextQuestion} title={answered ? (ak.ok ? "Correct!" : "Not this one") : ""}
+                    body={answered ? ak.body : ""} why={answered ? ak.why : ""} nextLabel={answered && ak.last ? "See results" : "Next"} />
         </section>
 
         <Matching L={L} Q={Q && Q.type === "matching" ? Q : null} setQ={setQ} hidden={view.name !== "match"} show={show} results={results} onClose={closeQuiz} />
 
         <section className="view" id="view-results" aria-labelledby="results-title" hidden={view.name !== "results"}>
           <header className="q-head" style={{ marginBottom: "16px" }}><h1 id="results-title" tabIndex="-1" data-focus>Quiz results</h1>
-            <Link className="nav-btn close-btn" to={`/${level}/index.html`} aria-label={`Close, back to ${level} kanji`}><CloseIcon /></Link></header>
+            <RoundButton kind="close" to={`/${level}/index.html`} aria-label={`Close, back to ${level} kanji`} /></header>
           <div className="q-card">
-            <div className={"r-score" + (res && res.perfect ? " perfect celebrate" : "")}>
-              <svg className="r-ring" id="r-ring" viewBox="0 0 110 110" aria-hidden="true" hidden={!!res && res.perfect}><defs><linearGradient id="r-mint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#b8e8c2" /><stop offset="1" stopColor="#5fba7a" /></linearGradient></defs>
-                <circle className="track" cx="55" cy="55" r="50" fill="none" strokeWidth="10" /><circle className="arc" id="r-arc" cx="55" cy="55" r="50" fill="none" stroke="url(#r-mint)" strokeWidth="10" strokeLinecap="round" transform="rotate(-90 55 55)" strokeDasharray="314.16" strokeDashoffset="314.16"
-                  style={res ? { strokeDashoffset: 314.16 * (1 - res.frac), display: res.total ? undefined : "none" } : undefined} />
-                <text className="pct" id="r-pct" x="55" y="56" textAnchor="middle" dominantBaseline="central">{res ? Math.round(res.frac * 100) + "%" : ""}</text></svg>
-              <img className="r-torii" id="r-torii" src="/img/torii.jpg" alt="" width="256" height="224" hidden={!res || !res.perfect} /><span className="r-text"><span className="r-num" id="r-num">{res ? `${res.total} of ${res.n}` : ""}</span><span className="r-caption">right on the first try</span></span>
-            </div>
+            <ScoreRing total={res ? res.total : 0} n={res ? res.n : undefined} perfect={res && res.perfect} />
             <div className="r-missed" id="r-missed" hidden={!!res && !res.q.missed.length}><h2 className="q-label">Missed the first time</h2><div className="deck-list" id="r-list">
-              {res && res.q.missed.map(k => {
-                const twice = !res.q.second.has(k), w = res.q.missedWord[k];   // reading quiz: the word that was asked, with its reading
-                const inner = <><span className={"rk" + (w ? " rk-word" : "")} lang="ja">{w ? w.w : k}</span><span className="rmn" lang={w ? "ja" : undefined}>{w ? `${w.r} · ${w.m}` : L.byK[k].m}</span>
-                  <span className="r-note">{twice ? <>Open card{CHEVRON}</> : <span className="tag tag-learned">Right on 2nd try</span>}</span></>;
-                // Wrong both times: a link to the card to study it. Right on the second try: just listed.
-                return twice ? <Link className="row" to={`/${level}/${k}.html`} key={k}>{inner}</Link> : <div className="row row-static" key={k}>{inner}</div>;
-              })}</div></div>
+              {res && res.q.missed.map(k => <MissedRow key={k} level={level} kanji={k} meaning={L.byK[k].m} word={res.q.missedWord[k]} twice={!res.q.second.has(k)} />)}</div></div>
             <p className="r-none" id="r-none" hidden={!res || !!res.q.missed.length}><DoneCheck />Perfect score. Well done!</p>
-            <div className="r-learn" id="r-learn" hidden={!res || !res.learn}><h2>Mark as learned?</h2>
-              <p id="r-learn-text">{res ? `You got ${res.toMark.length} kanji right on the first try that ${res.toMark.length === 1 ? "isn't" : "aren't"} marked as learned yet.` : ""}</p>
-              <div className="r-glyphs" id="r-glyphs">{res && res.toMark.map(k => <span lang="ja" key={k}>{k}</span>)}</div>
-              <div className="r-btns"><button type="button" className="q-btn secondary" id="r-notnow" onClick={() => setRes({ ...res, learn: false })}>Not now</button>
-                <button type="button" className="q-btn" id="r-mark" onClick={markAll}>{res && res.toMark.length === 1 ? "Mark as learned" : `Mark all${res ? " " + res.toMark.length : ""}`}</button></div></div>
+            <MarkLearned kanji={res ? res.toMark : null} hidden={!res || !res.learn} onNotNow={() => setRes({ ...res, learn: false })} onMark={markAll} />
             <p className="r-done" id="r-done" role="status" hidden={!res || !res.done}><DoneCheck /><span id="r-done-text">{res && res.done ? `Marked ${res.toMark.length} kanji as learned.` : ""}</span></p>
           </div>
-          <div className="r-foot"><button type="button" className="q-btn" id="r-new" onClick={() => show("setup")}>New quiz</button>
-            <Link className="q-btn secondary" to={`/${level}/index.html`}>{`Back to ${level} kanji`}</Link></div>
+          <div className="r-foot"><Button id="r-new" onClick={() => show("setup")}>New quiz</Button>
+            <Button variant="secondary" to={`/${level}/index.html`}>{`Back to ${level} kanji`}</Button></div>
         </section>
 
         {/* Leaving mid-quiz asks first (our own dialog: the browser's confirm() can be blocked) */}
-        <dialog className="app-dialog" id="leave-dialog" aria-labelledby="leave-title" aria-describedby="leave-text" ref={leaveRef} onClick={onLeaveBackdrop}>
+        <Dialog id="leave-dialog" aria-labelledby="leave-title" aria-describedby="leave-text" ref={leaveRef} onClick={onLeaveBackdrop}>
           <p className="ad-title" id="leave-title">Leave the quiz?</p>
           <p className="ad-text" id="leave-text">Your answers so far won't be saved.</p>
-          <div className="ad-btns"><button type="button" className="q-btn secondary" id="leave-stay" data-autofocus onClick={() => setLeave(false)}>Keep going</button>
-            <Link className="q-btn" to={`/${level}/index.html`}>Leave quiz</Link></div></dialog>
+          <DialogButtons><Button variant="secondary" id="leave-stay" data-autofocus onClick={() => setLeave(false)}>Keep going</Button>
+            <Button to={`/${level}/index.html`}>Leave quiz</Button></DialogButtons></Dialog>
       </main>
       {res && res.perfect && <Confetti key={res.id} />}
     </Page>

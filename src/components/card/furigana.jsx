@@ -29,3 +29,9 @@ export const PhraseJa = ({ p }) => merge(p.g.map(g => {
   const t = g.s.map(x => x.text).join(""), c = colourOf(g.s);
   return c ? <span className={c}>{t}</span> : t;
 }));
+
+// A word with furigana over its kanji, e.g. segs = [{ text: "来", reading: "らい" }, { text: "月", reading: "げつ" }]
+export const Furigana = ({ segs }) => merge(plain(segs));
+
+// A grammar tint around a word: "vb" verb (mint), "pt" particle (amber)
+export const GrammarTint = ({ kind, children }) => <span className={kind}>{children}</span>;

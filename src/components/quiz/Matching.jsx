@@ -1,4 +1,6 @@
-import { CloseIcon } from "../icons.jsx";
+import { Button } from "../ui/Button.jsx";
+import { RoundButton } from "../ui/RoundButton.jsx";
+import { QuizProgress, MatchTile, MatchSteps, WhyBox } from "./QuizParts.jsx";
 import { shuffle, boardSizes } from "../../lib/quiz.js";
 import { buzz } from "../../lib/storage.js";
 import { sound } from "../../lib/sounds.js";
@@ -9,7 +11,6 @@ import { playClip } from "../../lib/audio.js";
 // were matched without a wrong try; missed words come back at the end. The board lives in Q.mb.
 
 const answerOf = (it, step) => step === 1 ? it.w.r : it.w.m;
-const TICK = <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3L9.5 3.8" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 let boardId = 0;
 
 const newBoard = (items, step, missed = new Set()) => ({
@@ -104,35 +105,28 @@ export default function Matching({ L, Q, setQ, hidden, show, results, onClose })
   const d = MB ? MB.done.filter(Boolean).length : 0, n = MB ? MB.items.length : 0;
   const count = !MB ? "" : MB.finished ? `${n - MB.missed.size} of ${n} matched on the first try`
     : (MB.step === 2 ? "Readings done · " : "") + `${d} of ${n} ${MB.step === 2 ? "meanings" : "matched"}`;
-  const tileCls = key => (MB.sel && MB.sel.side + MB.sel.i === key ? " sel" : "") + (MB.ok.has(key) ? " ok" : "") + (MB.pop.has(key) ? " pop" : "")
-    + (MB.bad.has(key) ? " bad" : "") + (MB.audio[key] ? " replay" : "");
-  const Dot = ({ k }) => <span className={"m-dot" + (step > k ? " done" : step === k ? " on" : "")} id={"m-dot" + k}>{step > k ? TICK : k}</span>;
+  const flags = key => ({ sel: !!(MB.sel && MB.sel.side + MB.sel.i === key), ok: MB.ok.has(key), pop: MB.pop.has(key), bad: MB.bad.has(key), replay: !!MB.audio[key] });
 
   return (
     <section className="view" id="view-match" aria-label="Matching" hidden={hidden}>
-      <div className="top-row"><div className="progress" role="progressbar" aria-labelledby="m-count-top">
-        <div className="progress-legend"><span id="m-count-top">{Q ? (review ? "Review " : "Board ") + (Q.b + 1) + " of " + B : "Board 1 of 2"}</span><span id="m-pct">{pct + "%"}</span></div>
-        <div className="progress-track"><div className="progress-fill" id="m-fill" style={{ width: pct + "%" }}></div></div></div>
-        <button type="button" className="nav-btn close-btn" id="m-close" aria-label="Leave the quiz" aria-haspopup="dialog" onClick={onClose}><CloseIcon /></button></div>
+      <div className="top-row"><QuizProgress role="progressbar" aria-labelledby="m-count-top" labelId="m-count-top" label={Q ? (review ? "Review " : "Board ") + (Q.b + 1) + " of " + B : "Board 1 of 2"}
+          pctId="m-pct" pct={pct + "%"} fillId="m-fill" fill={pct} />
+        <RoundButton kind="close" id="m-close" aria-label="Leave the quiz" aria-haspopup="dialog" onClick={onClose} /></div>
       <p className="q-banner" id="m-banner" hidden={!review}>{!Q ? "" : nm === 1 ? "Second try: the word you missed" : `Second try: the ${nm} words you missed`}</p>
-      <div className="m-steps" id="m-steps" role="img" aria-label={step > 2 ? "Both steps done" : `Step ${step} of 2: ${step === 1 ? "readings" : "meanings"}`}>
-        <Dot k={1} /><span className={"m-lab" + (step === 1 ? " on" : "")} id="m-lab1">Readings</span>
-        <span className={"m-line" + (step > 1 ? " done" : "")} id="m-line"></span><Dot k={2} /><span className={"m-lab" + (step === 2 ? " on" : "")} id="m-lab2">Meanings</span></div>
+      <MatchSteps step={step} />
       <p className="m-ins" id="m-ins" tabIndex="-1" data-focus>{!MB ? "" : MB.step === 1 ? "Match each word with its reading" : "Now match each word with its meaning"}</p>
       <div className="m-board" id="m-board">{MB && MB.items.map((it, i) => {
         const j = MB.order[i];
         return [
-          <button type="button" className={"m-tile word" + tileCls("w" + i)} data-side="w" data-i={i} lang="ja" key={MB.id + "w" + i} onClick={() => tap("w", i)}>
-            {it.w.w}{MB.step === 2 && <span className="m-furi">{it.w.r}</span>}</button>,
-          <button type="button" className={"m-tile" + tileCls("a" + j)} data-side="a" data-i={j} lang={MB.step === 1 ? "ja" : undefined} key={MB.id + "a" + j} onClick={() => tap("a", j)}>
-            {answerOf(MB.items[j], MB.step)}</button>,
+          <MatchTile side="w" i={i} ja key={MB.id + "w" + i} {...flags("w" + i)} furigana={MB.step === 2 ? it.w.r : null} onClick={() => tap("w", i)}>{it.w.w}</MatchTile>,
+          <MatchTile side="a" i={j} ja={MB.step === 1} key={MB.id + "a" + j} {...flags("a" + j)} onClick={() => tap("a", j)}>{answerOf(MB.items[j], MB.step)}</MatchTile>,
         ];
       })}</div>
       <div className="spacer"></div>
       <div className="m-foot"><p className={"m-msg " + (MB ? MB.msgCls : "")} id="m-msg" aria-live="polite">{MB ? MB.msg : ""}</p>
-        <div className="ai-box why" id="m-why" hidden={!MB || !MB.why}><div className="ai-head"><p className="ai-label">Why?</p></div><p className="ai-text why-text" id="m-why-text">{MB ? MB.why : ""}</p></div>
+        <WhyBox id="m-why" textId="m-why-text" hidden={!MB || !MB.why} text={MB ? MB.why : ""} />
         <p className="m-count" id="m-count">{count}</p></div>
-      <div className="deck-nav q-bar q-bar-m"><div className="deck-nav-in"><button type="button" className="q-btn" id="m-next" hidden={!MB || !MB.finished} onClick={next}>{MB && MB.nextText || "Next board"}</button></div></div>
+      <div className="deck-nav q-bar q-bar-m"><div className="deck-nav-in"><Button id="m-next" hidden={!MB || !MB.finished} onClick={next}>{MB && MB.nextText || "Next board"}</Button></div></div>
     </section>
   );
 }

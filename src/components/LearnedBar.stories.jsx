@@ -1,4 +1,4 @@
-import { LearnedBar } from "../pages/Deck.jsx";
+import LearnedBar from "./deck/LearnedBar.jsx";
 
 export default {
   title: "Deck/Learned bar",

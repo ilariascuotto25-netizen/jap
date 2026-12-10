@@ -1,8 +1,7 @@
 import { use, useEffect, useRef, useState, Suspense } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import Page from "../components/Page.jsx";
 import NotFound from "./NotFound.jsx";
-import { ChevronRight, CloseIcon } from "../components/icons.jsx";
 import Readings from "../components/card/Readings.jsx";
 import Story from "../components/card/Story.jsx";
 import LearnButton from "../components/card/LearnButton.jsx";
@@ -13,16 +12,11 @@ import useCardGestures from "../hooks/useCardGestures.js";
 import { cardResource } from "../lib/data.js";
 import { put } from "../lib/storage.js";
 import { useJapaneseVoice } from "../lib/audio.js";
+import { RoundButton } from "../components/ui/RoundButton.jsx";
+import { LevelPill } from "../components/ui/Tag.jsx";
+import { CardPosition, CardBar, KanjiSquare, SwipeHint, EmptyState, SeeAllButton } from "../components/card/CardParts.jsx";
 
-const SMALL_CHEV = <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.5 2.5L8 6L4.5 9.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-const SMALL_X = <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 1.5L8.5 8.5M8.5 1.5L1.5 8.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>;
 const CAP = 5;   // long word lists: 5 words, then "See all"
-
-// Round Back / Next link (chevron only) to a neighbouring card; greyed out at either end of the deck
-function NavButton({ level, target, cls, label, onGo }) {
-  if (!target) return <span className={"nav-btn " + cls} aria-disabled="true" aria-label={label + ": none"}><ChevronRight /></span>;
-  return <Link className={"nav-btn " + cls} to={`/${level}/${target}.html`} aria-label={`${label}: ${target}`} title={`${label}: ${target}`} onClick={onGo}><ChevronRight /></Link>;
-}
 
 function CardView({ level, c }) {
   const k = c.kanji, deck = c.deck;
@@ -40,19 +34,17 @@ function CardView({ level, c }) {
   const anyOpen = !!words.sheet || words.listOpen || strokesOpen;
   const hint = useCardGestures({ card, prev: c.prev, next: c.next, level, navigate, learn, anyOpen });
 
-  const frac = c.total > 1 ? (c.position - 1) / (c.total - 1) : 0;
   const shown = c.vocab;
   return (
     <Page sheet="card" title={`${k} kanji card`} bodyClass={"card-page" + (c.prev ? " has-prev" : "") + (c.next ? " has-next" : "")} bodyData={deck ? { deck, kanji: k } : {}}>
       <main>
         {c.total >= 2 && <div className="top-row">
-          <div className="position" role="img" aria-label={`Card ${c.position} of ${c.total}`}><span className="position-label" aria-hidden="true">{`${c.position} of ${c.total}`}</span>
-            <div className="position-track" aria-hidden="true"><span className="position-dot" style={{ left: `calc((100% - 10px) * ${frac.toFixed(4)})` }}></span></div></div>
-          {deck && <Link className="nav-btn close-btn" to={`/${level}/index.html`} aria-label={`Close card, back to ${deck} kanji`}><CloseIcon /></Link>}</div>}
+          <CardPosition position={c.position} total={c.total} />
+          {deck && <RoundButton kind="close" to={`/${level}/index.html`} aria-label={`Close card, back to ${deck} kanji`} />}</div>}
         <div className="card-stack">
           <article className="card" ref={card}>
-            <header><div className="kanji" lang="ja">{k}{c.strokes.length > 0 && <StrokeButton onOpen={() => setStrokesOpen(true)} />}</div>
-              <div className="info"><span className={c.level === "unrated" ? "lv unrated" : "lv"}>{c.level}</span><div className="meaning">{c.meaning || <span className="none">no meaning in data</span>}</div>
+            <header><KanjiSquare kanji={k}>{c.strokes.length > 0 && <StrokeButton onOpen={() => setStrokesOpen(true)} />}</KanjiSquare>
+              <div className="info"><LevelPill level={c.level} /><div className="meaning">{c.meaning || <span className="none">no meaning in data</span>}</div>
                 <Readings readings={c.readings} /></div></header>
             {c.story && <Story kanji={k} stories={c.story} />}
             <div className="sections">
@@ -66,20 +58,14 @@ function CardView({ level, c }) {
                   {shown.map((v, i) => (
                     <WordCard key={v.id} word={v} capped={!allWords && i >= CAP} onOpen={() => words.openWord(v.id)} />
                   ))}
-                  <button type="button" className="see-all" hidden={allWords || shown.length <= CAP} onClick={() => setAllWords(true)}>{`See all ${shown.length} words`}</button></>
-                : <div className="vempty" style={{ display: "flex" }}><img src="/img/notebook.jpg" alt="" width="120" height="120" />
-                    <p className="ve-title">{`No ${c.showLevel} words yet`}</p>
-                    <p className="ve-sub">{c.where ? `This kanji has words at ${c.where}.` : "No vocabulary for this kanji."}</p></div>}
+                  <SeeAllButton count={shown.length} hidden={allWords || shown.length <= CAP} onClick={() => setAllWords(true)} /></>
+                : <EmptyState title={`No ${c.showLevel} words yet`} sub={c.where ? `This kanji has words at ${c.where}.` : "No vocabulary for this kanji."} />}
               </Section>
             </div>
           </article>
         </div>
-        <nav className="deck-nav" aria-label="Cards"><div className="deck-nav-in">
-          <NavButton level={level} target={c.prev} cls="nav-back" label="Back" onGo={() => hint.turn("prev")} />
-          <LearnButton kanji={k} ref={learn} />
-          <NavButton level={level} target={c.next} cls="nav-next" label="Next" onGo={() => hint.turn("next")} /></div></nav>
-        <div className="swipe-hint" id="swipe-hint" hidden={!hint.show}><span style={{ transform: "scaleX(-1)", display: "inline-flex" }}>{SMALL_CHEV}</span>
-          Swipe to change card{SMALL_CHEV}<button type="button" aria-label="Close the swipe hint" onClick={hint.hide}>{SMALL_X}</button></div>
+        <CardBar level={level} prev={c.prev} next={c.next} onTurn={hint.turn}><LearnButton kanji={k} ref={learn} /></CardBar>
+        <SwipeHint show={hint.show} onHide={hint.hide} />
       </main>
       <WordSheets s={words} />
       {c.strokes.length > 0 && <StrokeSheet kanji={k} strokes={c.strokes} open={strokesOpen} onClose={() => setStrokesOpen(false)} />}

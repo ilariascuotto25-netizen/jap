@@ -19,11 +19,14 @@ kanji data. Everything here is the code that ships: the same React components, n
 
 - **Foundations** — the tokens (colours, gradients, shadows, type) and the icons. Colour values are read live from the
   app's CSS, so they can't drift from the code.
+- **UI** — the shared basics: buttons, round Back / Close buttons, chips, tags and the dialog.
+- **Japanese text** — furigana, grammar tints, and phrases with tappable words.
 - **Card** — the pieces of a kanji card: readings, memory story, the collapsible Radicals and Vocabulary sections, word
-  cards, radical tiles and the Learned button.
+  cards, radical tiles, the Learned button, and the rest of the card (position, bottom bar, empty states).
 - **Slide-ups** — the word, phrase and stroke-order sheets. They open as real modal sheets: close them with ×, Esc,
   a tap outside, or by dragging them down.
-- **Home**, **Deck**, **Quiz** — the hero card, the Learned bar and the quiz celebrations.
+- **Home**, **Deck**, **Quiz** — level and module cards, Sync, the hero card, the Learned bar, kanji rows and tiles,
+  every quiz piece (answers, feedback, Matching tiles, the results) and the celebrations.
 - **Pages** — whole screens. Page stories tap their way to a state (an answered question, the results, a Sync dialog),
   so they show the real flow rather than a mock.
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import useModal from "../hooks/useModal.js";
-import { CloseIcon } from "./icons.jsx";
+import { RoundButton } from "./ui/RoundButton.jsx";
 import { credits } from "../lib/data.js";
 import { tracker, follow, settle } from "../lib/sheetDrag.js";
 
@@ -54,7 +54,7 @@ export default function Credits() {
       <dialog className="sheet credits" id="credits-sheet" aria-labelledby="credits-title" ref={ref} onClick={onBackdrop}>
         <div className="sheet-body" tabIndex="-1" data-autofocus>{/* focus the sheet, not the × (like every slide-up) */}
           <span className="sheet-handle" aria-hidden="true"></span>
-          <button type="button" className="nav-btn close-btn sheet-close" id="credits-close" aria-label="Close" onClick={() => setOpen(false)}><CloseIcon /></button>
+          <RoundButton kind="close" className="sheet-close" id="credits-close" aria-label="Close" onClick={() => setOpen(false)} />
           <h2 className="cr-title" id="credits-title">Credits</h2>
           <div className="cr-list">
             {credits.groups.map(g => (

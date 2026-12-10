@@ -8,6 +8,7 @@ import addonA11y from "@storybook/addon-a11y";
 //   parameters.sheet   which page stylesheet (card, deck, level, home, quiz); default card
 //   parameters.frame   "card": inside the white kanji card, as on the card page; "none": straight on the page;
 //                      "page": a whole page component that brings its own <Page> (the quiz)
+//   parameters.bodyClass the page's body class when its rules need it (deck-page, quiz-page); default "<sheet>-page"
 //   parameters.storage saved progress to fake (localStorage keys), e.g. { "learned:学": "1" }; cleared after
 const withApp = (Story, { parameters: p }) => {
   const sheet = p.sheet || "card";
@@ -16,7 +17,7 @@ const withApp = (Story, { parameters: p }) => {
   if (frame === "page") return <MemoryRouter><Story /></MemoryRouter>;
   return (
     <MemoryRouter>
-      <Page sheet={sheet} title="Manabi · Storybook" bodyClass={sheet + "-page sb-page"}>
+      <Page sheet={sheet} title="Manabi · Storybook" bodyClass={(p.bodyClass || sheet + "-page") + " sb-page"}>
         <div style={{ maxWidth: 420, margin: "0 auto", padding: 16 }}>
           {frame === "card" ? <article className="card" style={{ height: "auto", padding: 20 }}><Story /></article> : <Story />}
         </div>
@@ -30,7 +31,7 @@ export default definePreview({
   decorators: [withApp],
   parameters: {
     layout: "fullscreen",
-    options: { storySort: { order: ["Welcome", "Foundations", ["Tokens", "Icons"], "Card", "Slide-ups", "Home", "Deck", "Quiz", "Pages", ["Home", "Level", "Deck", "Kanji card", "Quiz"]] } },
+    options: { storySort: { order: ["Welcome", "Foundations", ["Tokens", "Icons"], "UI", ["Button", "Round button", "Chip", "Tag", "Dialog"], "Japanese text", "Card", "Slide-ups", "Home", "Deck", "Quiz", "Pages", ["Home", "Level", "Deck", "Kanji card", "Quiz"]] } },
     backgrounds: { disable: true },
     controls: {
       matchers: {

@@ -1,9 +1,13 @@
 import { useState } from "react";
 import useModal from "../../hooks/useModal.js";
-import { BackIcon, CloseIcon, AudioPlay } from "../icons.jsx";
-import { SheetWord, Context, PhraseJa } from "./furigana.jsx";
+import { CloseIcon, AudioPlay } from "../icons.jsx";
+import { SheetWord, Context } from "./furigana.jsx";
 import { get, put } from "../../lib/storage.js";
 import { play } from "../../lib/audio.js";
+import { Button } from "../ui/Button.jsx";
+import { RoundButton } from "../ui/RoundButton.jsx";
+import { PhraseRow } from "./PhraseRow.jsx";
+import { PhrasesEmpty } from "./CardParts.jsx";
 
 const KEY = "colourkey:closed";
 const PHRASES_ICON = (
@@ -55,12 +59,12 @@ export function WordSheets({ s }) {
       <dialog className={"sheet" + (w && w.p ? " is-phrase" : "") + (w && w.g && w.g.some(g => g.i != null) ? " has-words" : "")} id="word-sheet" aria-labelledby="sheet-word" ref={ref} onClick={onBackdrop}>
         <div className="sheet-body" tabIndex="-1" data-autofocus>
           <span className="sheet-handle" aria-hidden="true"></span>
-          <button type="button" className="nav-btn back-btn sheet-back" id="sheet-back" aria-label={cur && cur.parent != null ? "Back to the phrase" : cur ? "Back to the phrases" : "Back to the phrase"} hidden={backHidden} onClick={back}><BackIcon /></button>
-          <button type="button" className="nav-btn close-btn sheet-close" id="sheet-close" aria-label="Close" onClick={() => setSheet(null)}><CloseIcon /></button>
+          <RoundButton kind="back" className="sheet-back" id="sheet-back" aria-label={cur && cur.parent != null ? "Back to the phrase" : cur ? "Back to the phrases" : "Back to the phrase"} hidden={backHidden} onClick={back} />
+          <RoundButton kind="close" className="sheet-close" id="sheet-close" aria-label="Close" onClick={() => setSheet(null)} />
           <p className="sheet-ctx" id="sheet-ctx" lang="ja" hidden={!cur || cur.parent == null}>{cur && cur.parent != null && <Context phrase={words[cur.parent]} id={cur.id} />}</p>
           <p className="sheet-word" id="sheet-word" lang="ja">{w && <SheetWord w={w} id={cur.id} onWord={showWord} />}</p><p className="sheet-meaning" id="sheet-meaning">{w ? w.m : ""}</p>
           <div className="sheet-acts">
-            <button type="button" className="q-btn secondary sheet-ph" id="sheet-phrases" aria-haspopup="dialog" hidden={!w || !w.ph} onClick={() => setListOpen(true)}>{PHRASES_ICON}Phrases</button>
+            <Button variant="secondary" className="sheet-ph" id="sheet-phrases" aria-haspopup="dialog" hidden={!w || !w.ph} onClick={() => setListOpen(true)}>{PHRASES_ICON}Phrases</Button>
             <button type="button" className={"play" + (w && w.a ? " has-audio" : "")} id="sheet-play" data-say={w ? w.r : ""} aria-label={!w ? "Play pronunciation" : w.p ? "Play phrase" : "Play " + w.w}
                     onClick={() => play(w.a, w.r)}><AudioPlay /></button></div>
           <ColourKey id="ckey-sheet" hidden={!w || !w.p || keyClosed} onClose={closeKey} />
@@ -69,14 +73,13 @@ export function WordSheets({ s }) {
       <dialog className="sheet ph-sheet" id="phrases-sheet" aria-labelledby="ph-sheet-title" ref={listRef} onClick={onListBackdrop}>
         <div className="sheet-body" tabIndex="-1">
           <span className="sheet-handle" aria-hidden="true"></span>
-          <button type="button" className="nav-btn back-btn sheet-back" id="ph-sheet-back" aria-label="Back to the word" onClick={() => setListOpen(false)}><BackIcon /></button>
-          <button type="button" className="nav-btn close-btn sheet-close" id="ph-sheet-close" aria-label="Close" onClick={() => { setListOpen(false); setSheet(null); }}><CloseIcon /></button>
+          <RoundButton kind="back" className="sheet-back" id="ph-sheet-back" aria-label="Back to the word" onClick={() => setListOpen(false)} />
+          <RoundButton kind="close" className="sheet-close" id="ph-sheet-close" aria-label="Close" onClick={() => { setListOpen(false); setSheet(null); }} />
           <p className="ph-sheet-title" id="ph-sheet-title"><b>Phrases</b><span lang="ja" id="ph-sheet-word">{lw && lw.ph ? lw.w : ""}</span></p>
           <div className="ph-sheet-list" id="ph-sheet-list">{lw && lw.ph && (lw.ph.length
             ? <ul className="phrases">{lw.ph.map(i => (
-                <li key={i}><button type="button" className="phrase-btn ph-open" data-p={i} onClick={() => { setListOpen(false); setSheet({ id: i, parent: null, listWord: cur.id }); }}>
-                  <span className="ph-ja" lang="ja"><PhraseJa p={words[i]} /></span><span className="ph-en">{words[i].m}</span></button></li>))}</ul>
-            : <div className="ph-empty"><img src="/img/notebook.jpg" alt="" width="56" height="56" /><p>No example phrases for this word yet.</p></div>)}</div>
+                <PhraseRow key={i} id={i} phrase={words[i]} onOpen={() => { setListOpen(false); setSheet({ id: i, parent: null, listWord: cur.id }); }} />))}</ul>
+            : <PhrasesEmpty />)}</div>
         </div>
       </dialog>
     </>

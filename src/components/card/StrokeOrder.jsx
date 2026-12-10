@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import useModal from "../../hooks/useModal.js";
-import { CloseIcon } from "../icons.jsx";
+import { RoundButton } from "../ui/RoundButton.jsx";
 import { reducedMotion } from "../../lib/storage.js";
 
 const PLAY_SVG = <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.8v6.4l5-3.2z" fill="currentColor" /></svg>;
@@ -53,7 +53,7 @@ export function StrokeSheet({ kanji, strokes, open, onClose }) {
   return (
     <dialog className="sheet stroke-sheet" id="stroke-sheet" aria-labelledby="stroke-title" ref={ref} onClick={onBackdrop}><div className="sheet-body">
       <span className="sheet-handle" aria-hidden="true"></span>
-      <button type="button" className="nav-btn close-btn sheet-close" id="stroke-close" aria-label="Close" onClick={onClose}><CloseIcon /></button>
+      <RoundButton kind="close" className="sheet-close" id="stroke-close" aria-label="Close" onClick={onClose} />
       <p className="stroke-head" id="stroke-title"><b>Stroke order</b><span lang="ja">{`${kanji} · ${n} strokes`}</span></p>
       <div className="stroke-square"><svg id="stroke-svg" viewBox="0 0 109 109" aria-hidden="true">
         <g className="ghost">{strokes.map((d, k) => <path d={d} key={k} />)}</g>
