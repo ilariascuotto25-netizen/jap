@@ -21,10 +21,7 @@ export const SectionChevron = () => (
 export const AudioPlay = () => (
   <span className="icon " aria-hidden="true">
     <svg {...asset} width="16" height="16" viewBox="0 0 16 16">
-      <g id="Audio / Play">
-        <path id="Circle" d="M15.3333 8C15.3333 12.0501 12.0501 15.3333 8 15.3333C3.94991 15.3333 0.666667 12.0501 0.666667 8C0.666667 3.94991 3.94991 0.666667 8 0.666667C12.0501 0.666667 15.3333 3.94991 15.3333 8Z" strokeWidth="1.33333" stroke="#261C76" />
-        <path id="Play" d="M6.39998 4.66667L11.0667 8L6.39998 11.3333V4.66667Z" fill="#261C76" />
-      </g>
+      <path id="Play" d="M5 3.1v9.8c0 .6.6.9 1.1.6l7.3-4.9a.7.7 0 0 0 0-1.2L6.1 2.5C5.6 2.2 5 2.5 5 3.1z" fill="#261C76" />
     </svg>
   </span>
 );

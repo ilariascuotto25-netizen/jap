@@ -223,8 +223,8 @@ dialog.sheet::backdrop { background:rgba(26,20,77,.35); background:rgb(26 20 77 
 .sheet-word rt { font-size:16px; font-weight:500; color:var(--muted); }
 .sheet-meaning { margin:0 0 20px; font-size:16px; color:var(--muted); }
 /* A whole phrase: smaller than a single word so a sentence fits in a few lines */
-.sheet.is-phrase .sheet-word { margin-top:32px; font-size:26px; font-weight:500; line-height:2; }
-.sheet.is-phrase .sheet-word rt { font-size:12px; }
+.sheet.is-phrase .sheet-word { margin-top:48px; font-size:26px; font-weight:500; line-height:2.35; }
+.sheet.is-phrase .sheet-word rt { font-size:12px; padding-bottom:4px; }   /* a little air between the furigana and the kanji */
 /* Words inside the phrase sheet: tap one to open it on its own; ← brings the phrase back.
    Each word is one block, so a tint covers its furigana too. Tappable words: dotted lavender
    underline. Pressed: the tint one step darker (lilac on plain words), only while touching. */
