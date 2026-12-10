@@ -61,7 +61,7 @@ export function Setup({ L, level, S, pools, hidden, update, start, choose, onSou
 
 // Picker: the whole screen for the deck's grid; Use N kanji stays at the bottom
 export function Picker({ L, level, hidden, picking, setPicking, back, use }) {
-  const toggle = k => { const s = new Set(picking); s.has(k) ? s.delete(k) : s.add(k); setPicking(s); };
+  const toggle = k => setPicking(p => { const s = new Set(p); s.has(k) ? s.delete(k) : s.add(k); return s; });
   return (
     <section className="view" id="view-pick" aria-labelledby="pick-title" hidden={hidden}>
       <header className="q-head"><button type="button" className="nav-btn back-btn" id="pick-back" aria-label="Back to the quiz setup" onClick={back}><BackIcon /></button>

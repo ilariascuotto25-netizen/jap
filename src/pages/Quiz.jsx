@@ -1,4 +1,4 @@
-import { use, useEffect, useMemo, useRef, useState, Suspense } from "react";
+import { use, useEffect, useLayoutEffect, useMemo, useRef, useState, Suspense } from "react";
 import { Link } from "react-router";
 import Page from "../components/Page.jsx";
 import NotFound from "./NotFound.jsx";
@@ -85,11 +85,13 @@ function QuizView({ level, D }) {
   const ak = Q && Q.type !== "matching" ? Q.ask : null, answered = !!ak && ak.picked != null;
   // Next gets focus once the feedback is up; the question view gets room underneath for the footer
   useEffect(() => { if (answered && next.current) next.current.focus({ preventScroll: true }); }, [answered, ak]);
-  useEffect(() => {
-    const el = fb.current; if (!el || !window.ResizeObserver) return;
-    const ro = new ResizeObserver(() => setFbHeight(el.offsetHeight));
+  useLayoutEffect(() => {
+    const el = fb.current; if (!el || !answered) return;
+    setFbHeight(el.offsetHeight);
+    if (!window.ResizeObserver) return;
+    const ro = new ResizeObserver(() => setFbHeight(el.offsetHeight));   // a long Why? or a rotated phone
     ro.observe(el); return () => ro.disconnect();
-  }, []);
+  }, [answered, ak]);
   const nextQuestion = () => {
     const q = { ...Q, i: Q.i + 1 };
     if (q.i < items(q).length) return setQ(ask(q));
