@@ -2,7 +2,7 @@ import { use, useEffect, useRef, useState, Suspense } from "react";
 import { Link, useNavigate } from "react-router";
 import Page from "../components/Page.jsx";
 import NotFound from "./NotFound.jsx";
-import { ChevronRight, CloseIcon, SectionChevron } from "../components/icons.jsx";
+import { ChevronRight, CloseIcon } from "../components/icons.jsx";
 import Readings from "../components/card/Readings.jsx";
 import Story from "../components/card/Story.jsx";
 import LearnButton from "../components/card/LearnButton.jsx";
@@ -13,20 +13,12 @@ import { cardResource } from "../lib/data.js";
 import { put } from "../lib/storage.js";
 import { useJapaneseVoice } from "../lib/audio.js";
 
-const S = 'currentColor';
-const SECTION_ICONS = {
-  Radicals: "M4 9.5h5.2a2 2 0 1 1 3.6 0H18v5.2a2 2 0 1 0 0 3.6V20H4z",
-  Vocabulary: "M3.5 5.5c3-1 5.8-1 8.5.8 2.7-1.8 5.5-1.8 8.5-.8v13c-3-1-5.8-1-8.5.8-2.7-1.8-5.5-1.8-8.5-.8z",
-};
-const SectionIcon = ({ title }) => (
-  <span className="sec-icon" aria-hidden="true" style={{ color: "var(--brand)" }}><svg viewBox="0 0 24 24">
-    <path d={SECTION_ICONS[title]} fill="var(--brand-soft)" />
-    <path d={SECTION_ICONS[title] + (title === "Vocabulary" ? "M12 6.3v13" : "")} stroke={S} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-  </svg></span>
-);
+const SEC_CHEV = <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
-const Section = ({ title, count, cls, children }) => (
-  <details className="sec"><summary><span className="sl"><SectionChevron /><SectionIcon title={title} /><h2>{title}</h2></span><span className="count">{count}</span></summary>
+// Radicals / Vocabulary: closed, one tinted row with a peek at what's inside; open, a plain label over the tiles or word cards
+const Section = ({ title, count, peek, cls, children }) => (
+  <details className="sec"><summary><span className="sec-text"><span className="sl"><h2>{title}</h2><span className="count">{count}</span></span>
+    {peek && <span className="sec-peek" lang="ja">{peek}</span>}</span><span className="sec-btn" aria-hidden="true">{SEC_CHEV}</span></summary>
     <div className={cls}>{children}</div></details>
 );
 
@@ -72,18 +64,18 @@ function CardView({ level, c }) {
                 <Readings readings={c.readings} /></div></header>
             {c.story && <Story kanji={k} stories={c.story} />}
             <div className="sections">
-              <Section title="Radicals" count={c.radicals.length} cls="radicals">
+              <Section title="Radicals" count={c.radicals.length} cls="radicals" peek={c.radicals.length ? c.radicals.map(r => r.radical).join("  ") : null}>
                 {c.radicals.length ? c.radicals.map((r, i) => (
-                  <div className="radical" key={i}><span className="rg" lang="ja">{r.radical}</span><span className="rm">{r.meaning || <span className="none">no meaning in data</span>}</span></div>
+                  <div className="radical" key={i}><span className="rg" lang="ja">{r.radical}</span><span className="rm">{r.meaning || <span className="none" aria-label="no meaning in data">—</span>}</span></div>
                 )) : <p className="none">No radical data.</p>}
               </Section>
-              <Section title="Vocabulary" count={<span className="count">{shown.length}</span>} cls="vocab">
+              <Section title="Vocabulary" count={shown.length} cls="vocab" peek={shown.length ? <>{shown.slice(0, 3).map(v => v.w).join(" · ")}{shown.length > 3 && <span className="sec-more">{`+${shown.length - 3} more`}</span>}</> : null}>
                 {shown.length ? <>
                   {shown.map((v, i) => (
-                    <div className={"word" + (!allWords && i >= CAP ? " capped" : "")} data-level={v.level} key={v.id}><div className="word-main"><div className="word-head"><div className="wl">
+                    <div className={"word" + (!allWords && i >= CAP ? " capped" : "")} data-level={v.level} key={v.id}>
+                      <span className="wr" lang="ja">{v.r}</span>
                       <button type="button" className="w word-ja" data-w={v.id} lang="ja" aria-haspopup="dialog" onClick={() => words.openWord(v.id)}>{v.w}</button>
-                      <span className="wr"><span lang="ja">{v.r}</span></span></div></div>
-                      <div className="word-en">{v.m}</div></div></div>
+                      <div className="word-en">{v.m}</div></div>
                   ))}
                   <button type="button" className="see-all" hidden={allWords || shown.length <= CAP} onClick={() => setAllWords(true)}>{`See all ${shown.length} words`}</button></>
                 : <div className="vempty" style={{ display: "flex" }}><img src="/img/notebook.jpg" alt="" width="120" height="120" />
