@@ -63,7 +63,6 @@ export function WordSheets({ s }) {
             <button type="button" className="q-btn secondary sheet-ph" id="sheet-phrases" aria-haspopup="dialog" hidden={!w || !w.ph} onClick={() => setListOpen(true)}>{PHRASES_ICON}Phrases</button>
             <button type="button" className={"play" + (w && w.a ? " has-audio" : "")} id="sheet-play" data-say={w ? w.r : ""} aria-label={!w ? "Play pronunciation" : w.p ? "Play phrase" : "Play " + w.w}
                     onClick={() => play(w.a, w.r)}><AudioPlay /></button></div>
-          <p className="sheet-hint">Tap an underlined word to see it on its own.</p>
           <ColourKey id="ckey-sheet" hidden={!w || !w.p || keyClosed} onClose={closeKey} />
         </div>
       </dialog>
