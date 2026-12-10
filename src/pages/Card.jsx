@@ -15,12 +15,37 @@ import { useJapaneseVoice } from "../lib/audio.js";
 
 const SEC_CHEV = <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
-// Radicals / Vocabulary: closed, one tinted row with a peek at what's inside; open, a plain label over the tiles or word cards
-const Section = ({ title, count, peek, cls, children }) => (
-  <details className="sec"><summary><span className="sec-text"><span className="sl"><h2>{title}</h2><span className="count">{count}</span></span>
-    {peek && <span className="sec-peek" lang="ja">{peek}</span>}</span><span className="sec-btn" aria-hidden="true">{SEC_CHEV}</span></summary>
-    <div className={cls}>{children}</div></details>
-);
+// Radicals / Vocabulary: closed, one tinted row with a peek at what's inside; open, a plain label over the tiles or word cards.
+// Opening and closing are animated: the content slides to its height while the row eases into the label (.is-open drives the styles).
+function Section({ title, count, peek, cls, children }) {
+  const ref = useRef(null);
+  const toggle = e => {
+    e.preventDefault();
+    const d = ref.current, body = d.querySelector(":scope > .sec-body");
+    const from = d.open ? body.getBoundingClientRect().height : 0;   // a closed section can still report its full height
+    body.getAnimations().forEach(a => a.cancel());
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const run = (to, ms, easing, done) => {
+      if (still) return done && done();
+      body.style.overflow = "hidden";
+      const a = body.animate([{ height: from + "px", opacity: from ? 1 : 0 }, { height: to + "px", opacity: to ? 1 : 0 }], { duration: ms, easing });
+      a.onfinish = () => { body.style.overflow = ""; done && done(); };
+    };
+    if (!d.classList.contains("is-open")) {
+      d.open = true; d.classList.add("is-open");
+      run(body.scrollHeight, 450, "cubic-bezier(.3,.8,.3,1)");
+    } else {
+      d.classList.remove("is-open");
+      run(0, 380, "cubic-bezier(.3,.8,.3,1)", () => { if (!d.classList.contains("is-open")) d.open = false; });
+    }
+  };
+  return (
+    <details className="sec" ref={ref} onToggle={e => e.currentTarget.classList.toggle("is-open", e.currentTarget.open)}>
+      <summary onClick={toggle}><span className="sec-text"><span className="sl"><h2>{title}</h2><span className="count">{count}</span></span>
+        {peek && <span className="sec-peek" lang="ja">{peek}</span>}</span><span className="sec-btn" aria-hidden="true">{SEC_CHEV}</span></summary>
+      <div className={"sec-body " + cls}>{children}</div></details>
+  );
+}
 
 const SMALL_CHEV = <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.5 2.5L8 6L4.5 9.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const SMALL_X = <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 1.5L8.5 8.5M8.5 1.5L1.5 8.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>;
