@@ -11,3 +11,16 @@ export { index, credits };
 export const deckData = level => decks[`../data/${level}/deck.json`] || null;
 export const loadCard = (level, kanji) => (cards[`../data/${level}/cards/${kanji}.json`] || (() => Promise.resolve(null)))();
 export const loadQuiz = level => (quizzes[`../data/${level}/quiz.json`] || (() => Promise.resolve(null)))();
+
+// Data as a cached promise for React's use(): something loaded once shows at once the next time
+const cache = new Map();
+function resource(key, load) {
+  if (!cache.has(key)) {
+    const p = load();
+    p.then(v => { p.status = "fulfilled"; p.value = v; }, e => { p.status = "rejected"; p.reason = e; });
+    cache.set(key, p);
+  }
+  return cache.get(key);
+}
+export const cardResource = (level, kanji) => resource("card/" + level + "/" + kanji, () => loadCard(level, kanji));
+export const quizResource = level => resource("quiz/" + level, () => loadQuiz(level));
