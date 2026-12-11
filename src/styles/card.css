@@ -294,6 +294,7 @@ details.ph .ckey .ck-ul { display:none; } /* no underlines on the card */
 .nav-back svg, .nav-next svg { width:14px; height:14px; }
 .close-btn, .back-btn, .continue-btn, .quiz-btn, .transfer-btn { flex:none; width:36px; height:36px; padding:0; justify-content:center; }
 .close-btn, .back-btn { width:44px; height:44px; }   /* bigger controls (audit, option B) */
+button.nav-btn { border:0; cursor:pointer; font:inherit; }   /* a <button> drops the browser's border, like the links */
 /* Continue: beside the deck's progress bar; tooltip like "Mark as learned" */
 .bar-row { display:flex; align-items:center; gap:12px; }
 .bar-row .progress { flex:1; }

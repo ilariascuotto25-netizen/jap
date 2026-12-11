@@ -8,8 +8,8 @@ function Leave() {
   const [ref, onBackdrop] = useModal(open, () => setOpen(false));
   return <><Button variant="secondary" onClick={() => setOpen(true)}>Open again</Button>
     <Dialog aria-labelledby="d-title" ref={ref} onClick={onBackdrop}>
-      <p className="ad-title" id="d-title">Leave the quiz?</p><p className="ad-text">Your answers so far won't be saved.</p>
-      <DialogButtons><Button variant="secondary" data-autofocus onClick={() => setOpen(false)}>Keep going</Button><Button onClick={() => setOpen(false)}>Leave quiz</Button></DialogButtons></Dialog></>;
+      <p className="ad-title" id="d-title" tabIndex="-1" data-autofocus>Leave the quiz?</p><p className="ad-text">Your answers so far won't be saved.</p>
+      <DialogButtons><Button variant="secondary" onClick={() => setOpen(false)}>Keep going</Button><Button onClick={() => setOpen(false)}>Leave quiz</Button></DialogButtons></Dialog></>;
 }
 
 export default {
