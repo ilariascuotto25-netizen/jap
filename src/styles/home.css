@@ -431,6 +431,7 @@ body.deck-page main { height:auto; display:block; padding:20px 16px calc(24px + 
 .ad-title { margin:0 0 4px; font-size:18px; font-weight:700; }
 .ad-text { margin:0; font-size:14px; color:var(--muted); }
 .ad-btns { display:flex; gap:8px; margin-top:20px; }
+.app-dialog [tabindex="-1"]:focus { outline:none; }   /* where focus lands when a dialog opens */
 .ad-btns .q-btn { flex:1; width:auto; padding:0 12px; }
 .q-btn:focus-visible, .type-opt:has(input:focus-visible) { outline:2px solid var(--brand); outline-offset:2px; }
 

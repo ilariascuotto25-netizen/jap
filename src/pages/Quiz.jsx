@@ -163,9 +163,9 @@ function QuizView({ level, D }) {
 
         {/* Leaving mid-quiz asks first (our own dialog: the browser's confirm() can be blocked) */}
         <Dialog id="leave-dialog" aria-labelledby="leave-title" aria-describedby="leave-text" ref={leaveRef} onClick={onLeaveBackdrop}>
-          <p className="ad-title" id="leave-title">Leave the quiz?</p>
+          <p className="ad-title" id="leave-title" tabIndex="-1" data-autofocus>Leave the quiz?</p>{/* focus the question, not a button (no button looks picked) */}
           <p className="ad-text" id="leave-text">Your answers so far won't be saved.</p>
-          <DialogButtons><Button variant="secondary" id="leave-stay" data-autofocus onClick={() => setLeave(false)}>Keep going</Button>
+          <DialogButtons><Button variant="secondary" id="leave-stay" onClick={() => setLeave(false)}>Keep going</Button>
             <Button to={`/${level}/index.html`}>Leave quiz</Button></DialogButtons></Dialog>
       </main>
       {res && res.perfect && <Confetti key={res.id} />}
