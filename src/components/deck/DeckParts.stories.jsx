@@ -4,7 +4,7 @@ import { DeckAction } from "./DeckAction.jsx";
 
 export default {
   title: "Deck/Switch and actions",
-  parameters: { sheet: "deck", bodyClass: "deck-page", frame: "none", docs: { description: { component: "The List / Grid switch (arrow keys move between them) and the deck's two big buttons." } } },
+  parameters: { sheet: "deck", bodyClass: "deck-page", frame: "none", docs: { description: { component: "The List / Grid switch (arrow keys move between them; the plum pill slides to the chosen one) and the deck's two big buttons. On the deck page, switching also glides each kanji to its new place." } } },
 };
 
 export const ViewSwitch = { name: "List / Grid switch", render: () => { const [v, setV] = useState("list"); return <ViewTabs view={v} onChoose={setV} />; } };

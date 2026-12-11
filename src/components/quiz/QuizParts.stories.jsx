@@ -23,8 +23,8 @@ export const Wrong = { name: "Feedback: wrong, with Why?", render: () => <div st
 export const Why = { name: "Why? box", render: () => <WhyBox text="校 (school) shares the 木 radical, but 学 has the child 子 under a roof." /> };
 export const Types = { name: "Quiz type options", render: () => { const [v, setV] = useState("meaning");
   return <div className="types">{[["meaning", "Meaning", "Pick what the kanji means"], ["reading", "Reading", "Pick how a word is read"]].map(([k, t, d]) =>
-    <TypeOption key={k} name="sb-type" value={k} title={t} desc={d} icon={PEN} checked={v === k} onChange={() => setV(k)} />)}</div>; } };
-export const SyncChoice = { name: "Option without icon (Sync)", render: () => <div className="types"><TypeOption name="sb-mode" value="merge" title="Combine" desc="Keep both devices' progress" checked onChange={() => {}} /><TypeOption name="sb-mode" value="replace" title="Replace" desc="Use only the other device's" onChange={() => {}} /></div> };
+    <TypeOption key={k} name="sb-type" value={k} title={t} desc={d} icon={PEN} radio={false} checked={v === k} onChange={() => setV(k)} />)}</div>; } };
+export const SyncChoice = { name: "Option with a radio, no icon (Sync)", render: () => <div className="types"><TypeOption name="sb-mode" value="merge" title="Combine" desc="Keep both devices' progress" checked onChange={() => {}} /><TypeOption name="sb-mode" value="replace" title="Replace" desc="Use only the other device's" onChange={() => {}} /></div> };
 export const Pick = { name: "Pick row", render: () => <ChooseRow onClick={() => {}} /> };
 export const Picked = { name: "Pick row, kanji chosen", render: () => <ChooseRow chosen={["学", "校", "生"]} onClick={() => {}} /> };
 export const Tiles = { name: "Matching tiles, every state", render: () => <div className="m-board">

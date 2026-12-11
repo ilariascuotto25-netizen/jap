@@ -12,7 +12,7 @@ const GRID_ICON = (
   </svg>
 );
 
-// List / Grid switch on the deck page. The arrow keys move between the two tabs.
+// List / Grid switch on the deck page. The arrow keys move between the two tabs; the plum pill slides to the chosen one.
 export default function ViewTabs({ view, onChoose }) {
   const tabs = { list: useRef(null), grid: useRef(null) };
   const choose = (v, focus) => { onChoose(v); if (focus) tabs[v].current.focus(); };
@@ -21,5 +21,5 @@ export default function ViewTabs({ view, onChoose }) {
             aria-selected={view === v ? "true" : "false"} tabIndex={view === v ? 0 : -1} ref={tabs[v]}
             onClick={() => choose(v)} onKeyDown={e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") choose(v === "list" ? "grid" : "list", true); }}>{icon}</button>
   );
-  return <div className="view-tabs" role="tablist" aria-label="View"><Tab v="list" label="List" icon={LIST_ICON} /><Tab v="grid" label="Grid" icon={GRID_ICON} /></div>;
+  return <div className="view-tabs" role="tablist" aria-label="View"><span className="vt-pill" data-at={view} aria-hidden="true"></span><Tab v="list" label="List" icon={LIST_ICON} /><Tab v="grid" label="Grid" icon={GRID_ICON} /></div>;
 }

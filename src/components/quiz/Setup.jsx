@@ -24,7 +24,6 @@ export function Setup({ L, level, S, pools, hidden, update, start, choose, onSou
     <section className="view" id="view-setup" aria-labelledby="setup-title" hidden={hidden}>
       <header className="q-head"><RoundButton kind="back" to={`/${level}/index.html`} aria-label={`Back to ${level} kanji`} />
         <h1 id="setup-title" tabIndex="-1" data-focus>Quiz</h1></header>
-      <p className="q-sub">{level} kanji</p>
       <div className="q-card">
         <div><h2 className="q-label">Kanji</h2>
           <div className="chips" id="src-chips">{SOURCES.map(([src, label]) => {
@@ -36,7 +35,7 @@ export function Setup({ L, level, S, pools, hidden, update, start, choose, onSou
           <ChooseRow chosen={custom ? S.custom : null} onClick={choose} /></div>
         <div><h2 className="q-label" id="type-label">Quiz type</h2>
           <div className="types" role="radiogroup" aria-labelledby="type-label">{TYPES.map(([v, title, desc, d]) => (
-            <TypeOption key={v} name="qtype" value={v} title={title} desc={desc} icon={d} checked={S.type === v} onChange={() => update({ type: v })} />))}</div></div>
+            <TypeOption key={v} name="qtype" value={v} title={title} desc={desc} icon={d} radio={false} checked={S.type === v} onChange={() => update({ type: v })} />))}</div></div>
         <div><h2 className="q-label">Length</h2>
           <div className="chips" id="len-chips">
             <Chip data-len="all" id="len-all" pressed={S.length === "all"} hidden={!custom} count={S.custom.length} onClick={() => update({ length: "all" })}>Selected kanji</Chip>

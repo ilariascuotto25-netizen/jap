@@ -41,9 +41,10 @@ export function Feedback({ ok, title, body, why, nextLabel, onNext, hidden, ref,
   );
 }
 
-// A selectable card with a radio: a quiz type (with an icon) or a Sync choice (Combine / Replace)
-export const TypeOption = ({ name, value, title, desc, icon, checked, onChange }) => (
-  <label className="type-opt"><input type="radio" name={name} value={value} checked={checked} onChange={onChange} /><span className="radio"></span>
+// A selectable card: a quiz type (with an icon, no radio: the outline and tint show the choice) or a Sync choice
+// (Combine / Replace, with a radio). It is a real radio input either way, so keys and screen readers work the same.
+export const TypeOption = ({ name, value, title, desc, icon, checked, onChange, radio = true }) => (
+  <label className="type-opt"><input type="radio" name={name} value={value} checked={checked} onChange={onChange} />{radio && <span className="radio"></span>}
     {icon && <span className="to-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={icon} stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" fill="none" /></svg></span>}
     <span className="to-text"><span className="to-title">{title}</span><span className="to-desc">{desc}</span></span></label>
 );

@@ -8,11 +8,13 @@ import ViewTabs from "../components/deck/ViewTabs.jsx";
 import LearnedBar from "../components/deck/LearnedBar.jsx";
 import { DeckAction } from "../components/deck/DeckAction.jsx";
 import { KanjiRow, KanjiTile } from "../components/deck/KanjiItem.jsx";
+import useViewGlide from "../hooks/useViewGlide.js";
 
 // Deck page: title with List/Grid tabs, where you left off, how many are learned, every kanji
 export default function Deck({ level }) {
   const deck = deckData(level);
   const [view, setView] = useState(() => get("view:" + level) === "grid" ? "grid" : "list");
+  const glide = useViewGlide(view);
   const state = useMemo(() => {
     if (!deck) return null;
     const last = get("last:" + level), learned = new Set(), read = new Set();
@@ -26,7 +28,7 @@ export default function Deck({ level }) {
 
   const total = deck.kanji.length, n = state.learned.size, next = Math.min(total, (Math.floor(n / 10) + 1) * 10);
   const first = deck.kanji[0].k;
-  const choose = v => { setView(v); put("view:" + level, v); };
+  const choose = v => { if (v !== view) glide(); setView(v); put("view:" + level, v); };
   const item = k => ({ level, kanji: k, learned: state.learned.has(k), read: state.read.has(k), current: k === state.last });
   return (
     <Page sheet="deck" title={`${level} kanji`} bodyClass="deck-page">
