@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Chip } from "./Chip.jsx";
 
 export default {
-  title: "UI/Chip",
+  title: "Core components/Chip",
   component: Chip,
   args: { children: "All", count: 79, pressed: true, disabled: false },
   argTypes: { onClick: { action: "click" } },

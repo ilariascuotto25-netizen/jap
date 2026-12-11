@@ -31,7 +31,6 @@ export default definePreview({
   decorators: [withApp],
   parameters: {
     layout: "fullscreen",
-    options: { storySort: { order: ["Welcome", "Foundations", ["Tokens", "Icons"], "UI", ["Button", "Round button", "Chip", "Tag", "Dialog"], "Japanese text", "Card", "Slide-ups", "Home", "Deck", "Quiz", "Pages", ["Home", "Level", "Deck", "Kanji card", "Quiz"]] } },
     backgrounds: { disable: true },
     controls: {
       matchers: {

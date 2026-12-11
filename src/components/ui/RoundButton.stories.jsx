@@ -1,7 +1,7 @@
 import { RoundButton } from "./RoundButton.jsx";
 
 export default {
-  title: "UI/Round button",
+  title: "Core components/Round button",
   component: RoundButton,
   args: { kind: "back", "aria-label": "Back" },
   argTypes: { kind: { control: "inline-radio", options: ["back", "close"] }, onClick: { action: "click" } },

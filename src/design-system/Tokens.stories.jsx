@@ -11,10 +11,10 @@ export const Colours = {
   render: () => <>
     <H>Surfaces and text</H><Swatches names={["--bg", "--card", "--ink", "--muted", "--line", "--light-gray"]} />
     <H>Brand</H><Swatches names={["--brand", "--brand-soft", "--pick", "--pick-ink", "--hover-strong", "--hover-line", "--read-tint", "--pill"]} />
-    <H>Learned</H><Swatches names={["--learn-on", "--learn-ink", "--learn-off", "--learn-off-hover"]} />
-    <H>Parts of speech (phrases)</H><Swatches names={["--verb", "--verb-tint", "--verb-press", "--particle", "--particle-tint"]} />
-    <H>Card stack and tags</H><Swatches names={["--stack-1", "--stack-2", "--stack-line", "--guide", "--tag", "--tag-ink", "--unrated"]} />
-    <H>AI</H><Swatches names={["--ai", "--ai-tint", "--ai-ink"]} />
+    <H>Learned</H><Swatches names={["--learn-on", "--learn-ink"]} />
+    <H>Parts of speech (phrases)</H><Swatches names={["--verb-tint", "--verb-press", "--particle-tint"]} />
+    <H>Card stack and tags</H><Swatches names={["--stack-1", "--stack-2", "--stack-line", "--guide", "--tag-ink", "--unrated"]} />
+    <H>AI</H><Swatches names={["--ai", "--ai-ink"]} />
   </>,
 };
 

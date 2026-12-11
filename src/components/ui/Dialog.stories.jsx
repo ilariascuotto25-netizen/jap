@@ -13,7 +13,7 @@ function Leave() {
 }
 
 export default {
-  title: "UI/Dialog",
+  title: "Core components/Dialog",
   component: Dialog,
   parameters: { sheet: "quiz", bodyClass: "quiz-page", frame: "none", docs: { description: { component: "A centred dialog over the dimmed page: a title, a line, and two buttons. Closes with Esc or a tap outside." } } },
 };

@@ -1,7 +1,7 @@
 import { Button, DialogButtons } from "./Button.jsx";
 
 export default {
-  title: "UI/Button",
+  title: "Core components/Button",
   component: Button,
   args: { children: "Start quiz", variant: "primary", disabled: false },
   argTypes: { variant: { control: "inline-radio", options: ["primary", "secondary"] }, onClick: { action: "click" } },

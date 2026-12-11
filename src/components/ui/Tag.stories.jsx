@@ -1,7 +1,7 @@
 import { Tag, LevelPill } from "./Tag.jsx";
 
 export default {
-  title: "UI/Tag",
+  title: "Core components/Tag",
   component: Tag,
   parameters: { sheet: "level", bodyClass: "deck-page main-page level-page", frame: "none", docs: { description: { component: "Small rounded labels: how many are learned (mint), Coming soon (grey), and the JLPT level next to a kanji's meaning." } } },
 };
